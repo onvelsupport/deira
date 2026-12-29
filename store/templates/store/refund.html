@@ -1,142 +1,562 @@
+
 {% extends 'store/base.html' %}
 
-{% block title %}Refund Policy | DEIRA{% endblock %}
+{% block title %}Returns & Refunds | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-.page-title {
-  text-align: center;
-  font-family: 'Courier New', monospace;
-  font-size: 36px;
-  margin: 40px 0 60px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
+    .deira-refunds {
+        max-width: 1200px;
+        margin: auto;
+        padding: 65px 5% 85px;
+    }
 
-.refund-container {
-  max-width: 900px;
-  margin: 0 auto 80px;
-  padding: 0 40px;
-  text-align: center;
-}
+    .refund-heading {
+        text-align: center;
+        max-width: 650px;
+        margin: 0 auto 55px;
+    }
 
-.refund-container h2 {
-  font-family: 'Courier New', monospace;
-  font-size: 22px;
-  margin-top: 45px;
-  margin-bottom: 15px;
-  text-transform: uppercase;
-}
+    .refund-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 400;
+        margin: 0 0 18px;
+    }
 
-.refund-container p {
-  font-family: 'Courier New', monospace;
-  font-size: 18px;
-  line-height: 1.9;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 25px;
-}
+    .refund-updated {
+        color: #77736c;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
 
-.refund-container a {
-  color: black;
-  text-decoration: underline;
-  word-break: break-word;
-}
+    .refund-divider {
+        width: 45px;
+        height: 1px;
+        background: #a58a50;
+        margin: 25px auto 0;
+    }
 
-@media (max-width: 768px) {
-  .page-title {
-    font-size: 24px;
-    margin: 20px 0 40px;
-  }
+    /* Returns overview */
 
-  .refund-container {
-    padding: 0 24px;
-  }
+    .refund-overview {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: #f2efe9;
+        margin-bottom: 55px;
+    }
 
-  .refund-container h2 {
-    font-size: 18px;
-  }
+    .refund-overview-item {
+        text-align: center;
+        padding: 32px 22px;
+        border-right: 1px solid #ded9d0;
+    }
 
-  .refund-container p {
-    font-size: 16px;
-    line-height: 1.8;
-  }
-}
+    .refund-overview-item:last-child {
+        border-right: none;
+    }
+
+    .refund-overview-value {
+        display: block;
+        font-family: Georgia, 'Times New Roman', serif;
+        color: #8b713c;
+        font-size: 29px;
+        margin-bottom: 12px;
+    }
+
+    .refund-overview-label {
+        display: block;
+        color: #77736c;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* Policy layout */
+
+    .refund-layout {
+        display: grid;
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 65px;
+        align-items: start;
+    }
+
+    .refund-navigation {
+        position: sticky;
+        top: 25px;
+        background: #f2efe9;
+        padding: 25px 20px;
+    }
+
+    .refund-navigation h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #8b713c;
+        margin: 0 0 18px;
+        font-weight: 500;
+    }
+
+    .refund-navigation a {
+        display: block;
+        padding: 10px 0;
+        color: #5c574f;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .refund-navigation a:hover {
+        color: #8b713c;
+        text-decoration: underline;
+    }
+
+    /* Policy content */
+
+    .refund-intro {
+        font-size: 15px;
+        line-height: 1.9;
+        color: #55514b;
+        margin: 0 0 35px;
+    }
+
+    .refund-section {
+        border-top: 1px solid #ded9d0;
+        padding: 30px 0;
+        scroll-margin-top: 30px;
+    }
+
+    .refund-section h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+        font-weight: 400;
+        line-height: 1.4;
+        margin: 0 0 18px;
+    }
+
+    .refund-section p,
+    .refund-section li {
+        color: #55514b;
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    .refund-section p {
+        margin: 0 0 15px;
+    }
+
+    .refund-section ul {
+        padding-left: 20px;
+        margin: 15px 0;
+    }
+
+    .refund-section li {
+        padding-left: 4px;
+        margin-bottom: 8px;
+    }
+
+    .refund-section li::marker {
+        color: #a58a50;
+    }
+
+    /* Contact panel */
+
+    .refund-contact {
+        background: #f2efe9;
+        padding: 32px;
+        margin-top: 25px;
+    }
+
+    .refund-contact h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 26px;
+        font-weight: 400;
+        margin: 0 0 15px;
+    }
+
+    .refund-contact p {
+        font-size: 13px;
+        color: #77736c;
+        line-height: 1.9;
+        margin-bottom: 20px;
+    }
+
+    .refund-email {
+        font-size: 14px;
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .refund-contact-btn {
+        display: block;
+        width: 100%;
+        max-width: 280px;
+        margin-top: 25px;
+        padding: 17px 20px;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: white;
+        background: #191919;
+        transition: background 0.2s;
+    }
+
+    .refund-contact-btn:hover {
+        background: #8b713c;
+    }
+
+    /* Mobile and tablet */
+
+    @media (max-width: 850px) {
+        .refund-layout {
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+
+        .refund-navigation {
+            position: static;
+        }
+
+        .refund-nav-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 20px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .deira-refunds {
+            padding: 40px 20px 50px;
+        }
+
+        .refund-heading {
+            margin-bottom: 35px;
+        }
+
+        .refund-overview {
+            margin-bottom: 35px;
+        }
+
+        .refund-overview-item {
+            padding: 22px 8px;
+        }
+
+        .refund-overview-value {
+            font-size: 19px;
+        }
+
+        .refund-overview-label {
+            font-size: 10px;
+        }
+
+        .refund-navigation {
+            padding: 20px;
+        }
+
+        .refund-section h2 {
+            font-size: 22px;
+        }
+
+        .refund-section p,
+        .refund-section li {
+            font-size: 13px;
+        }
+
+        .refund-contact {
+            padding: 25px 20px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<h1 class="page-title">Refund Policy</h1>
+<section class="deira-refunds">
 
-<div class="refund-container">
+    <div class="refund-heading">
 
-  <p>
-    LAST UPDATED: JUNE 2026
-  </p>
+        <h1>Returns & Refunds</h1>
 
-  <p>
-    AT DEIRA, WE WANT CUSTOMERS TO SHOP WITH CONFIDENCE. THIS REFUND
-    POLICY EXPLAINS WHEN REFUNDS, RETURNS, OR REPLACEMENTS MAY BE
-    AVAILABLE.
-  </p>
+        <p class="refund-updated">
+            Last updated: December 2026
+        </p>
 
-  <h2>1. Returns</h2>
+        <div class="refund-divider"></div>
 
-  <p>
-    CUSTOMERS MAY REQUEST A RETURN WITHIN 14 DAYS OF RECEIVING THEIR
-    ORDER, PROVIDED THE ITEM IS UNUSED, UNDAMAGED, IN ITS ORIGINAL
-    CONDITION, AND RETURNED WITH ORIGINAL PACKAGING WHERE APPLICABLE.
-  </p>
+    </div>
 
-  <h2>2. Non-Returnable Items</h2>
+    <!-- Returns overview -->
 
-  <p>
-    ITEMS THAT HAVE BEEN WORN, USED, DAMAGED, ALTERED, OR RETURNED
-    WITHOUT ORIGINAL PACKAGING MAY NOT BE ELIGIBLE FOR A REFUND.
-  </p>
+    <div class="refund-overview">
 
-  <h2>3. Defective, Incorrect, Or Incomplete Orders</h2>
+        <div class="refund-overview-item">
 
-  <p>
-    IF YOUR ORDER ARRIVES DEFECTIVE, INCORRECT, OR INCOMPLETE, PLEASE
-    CONTACT US WITHIN 48 HOURS OF DELIVERY. WE MAY REQUEST PHOTOS OR
-    OTHER EVIDENCE TO HELP RESOLVE THE ISSUE.
-  </p>
+            <span class="refund-overview-value">
+                14 Days
+            </span>
 
-  <h2>4. Refunds</h2>
+            <span class="refund-overview-label">
+                Standard cancellation period
+            </span>
 
-  <p>
-    ONCE A RETURN IS RECEIVED AND INSPECTED, WE WILL NOTIFY YOU WHETHER
-    YOUR REFUND HAS BEEN APPROVED. APPROVED REFUNDS WILL BE PROCESSED
-    BACK TO THE ORIGINAL PAYMENT METHOD.
-  </p>
+        </div>
 
-  <h2>5. Shipping Costs</h2>
+        <div class="refund-overview-item">
 
-  <p>
-    ORIGINAL SHIPPING COSTS MAY BE NON-REFUNDABLE UNLESS THE RETURN IS
-    DUE TO OUR ERROR, A DEFECTIVE ITEM, OR AN INCORRECT ITEM BEING SENT.
-    CUSTOMERS MAY BE RESPONSIBLE FOR RETURN SHIPPING COSTS.
-  </p>
+            <span class="refund-overview-value">
+                Refunds
+            </span>
 
-  <h2>6. Exchanges And Replacements</h2>
+            <span class="refund-overview-label">
+                To your original payment method
+            </span>
 
-  <p>
-    WHERE AVAILABLE, WE MAY OFFER A REPLACEMENT OR EXCHANGE FOR DEFECTIVE,
-    INCORRECT, OR DAMAGED ITEMS.
-  </p>
+        </div>
 
-  <h2>7. How To Contact Us</h2>
+        <div class="refund-overview-item">
 
-  <p>
-    TO REQUEST A RETURN, REFUND, EXCHANGE, OR REPLACEMENT, CONTACT US AT:
-  </p>
+            <span class="refund-overview-value">
+                Support
+            </span>
 
-  <p>
-    <a href="mailto:deira.shop@gmail.com">DEIRA.SHOP@GMAIL.COM</a>
-  </p>
+            <span class="refund-overview-label">
+                Assistance with your return
+            </span>
 
-</div>
+        </div>
+
+    </div>
+
+    <div class="refund-layout">
+
+        <!-- Navigation -->
+
+        <nav class="refund-navigation"
+             aria-label="Refund policy contents">
+
+            <h2>Contents</h2>
+
+            <div class="refund-nav-links">
+
+                <a href="#returns">Returns & Cancellation</a>
+                <a href="#conditions">Return Conditions</a>
+                <a href="#defective">Faulty or Incorrect Items</a>
+                <a href="#refunds">Refunds</a>
+                <a href="#shipping">Shipping Costs</a>
+                <a href="#exchanges">Exchanges & Replacements</a>
+                <a href="#rights">Your Statutory Rights</a>
+                <a href="#contact">Contact Us</a>
+
+            </div>
+
+        </nav>
+
+        <!-- Policy content -->
+
+        <article>
+
+            <p class="refund-intro">
+
+                At DEIRA, we want you to shop with confidence.
+                This policy explains how returns, cancellations,
+                refunds and replacements are handled.
+
+            </p>
+
+            <section class="refund-section" id="returns">
+
+                <h2>1. Returns & Cancellation</h2>
+
+                <p>
+                    For eligible online purchases, you may
+                    notify us of your intention to cancel
+                    within 14 days of receiving your order.
+                    You then have a further 14 days to return
+                    the goods.
+                </p>
+
+                <p>
+                    Please contact our client services team
+                    with your order reference to arrange
+                    return instructions.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="conditions">
+
+                <h2>2. Return Conditions</h2>
+
+                <p>
+                    Please take reasonable care of your
+                    products and return them with their
+                    original packaging and accessories
+                    where possible.
+                </p>
+
+                <p>
+                    Where permitted by law, a deduction may
+                    be made if excessive handling or use has
+                    reduced the value of an item.
+                </p>
+
+                <p>
+                    Certain personalised products or sealed
+                    goods that genuinely qualify for a legal
+                    health or hygiene exemption may be excluded
+                    from change-of-mind returns.
+                </p>
+
+                <p>
+                    These conditions do not restrict your
+                    rights in relation to faulty or
+                    misdescribed goods.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="defective">
+
+                <h2>3. Faulty, Incorrect or Incomplete Orders</h2>
+
+                <p>
+                    If your order arrives damaged, defective,
+                    incorrect or incomplete, please contact us
+                    as soon as reasonably possible.
+                </p>
+
+                <p>
+                    We may request photographs, your order
+                    reference or other relevant information
+                    to help resolve the issue.
+                </p>
+
+                <p>
+                    Any request for prompt notification does
+                    not limit your statutory consumer rights.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="refunds">
+
+                <h2>4. Refunds</h2>
+
+                <p>
+                    Refunds will normally be issued through
+                    the payment method originally used
+                    for your purchase.
+                </p>
+
+                <p>
+                    For statutory cancellations where you
+                    return the goods, we will issue your
+                    refund within 14 days of receiving the
+                    goods or receiving evidence that they
+                    have been returned, whichever is earlier.
+                </p>
+
+                <p>
+                    Your payment provider may require
+                    additional time to display the refunded
+                    amount in your account.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="shipping">
+
+                <h2>5. Shipping Costs</h2>
+
+                <p>
+                    Where a statutory cancellation right
+                    applies, we will refund the eligible
+                    original standard delivery charge.
+                </p>
+
+                <p>
+                    Additional costs for an upgraded delivery
+                    service may not be refundable.
+                </p>
+
+                <p>
+                    Customers may be responsible for
+                    change-of-mind return shipping where
+                    this has been disclosed before purchase.
+                </p>
+
+                <p>
+                    We will cover reasonable return costs
+                    where required for faulty or incorrectly
+                    supplied products.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="exchanges">
+
+                <h2>6. Exchanges & Replacements</h2>
+
+                <p>
+                    Where available and appropriate, we may
+                    offer an exchange or replacement for
+                    defective, damaged or incorrectly
+                    supplied items.
+                </p>
+
+                <p>
+                    This does not affect any entitlement
+                    to a refund or other statutory remedy.
+                </p>
+
+            </section>
+
+            <section class="refund-section" id="rights">
+
+                <h2>7. Your Statutory Rights</h2>
+
+                <p>
+                    Nothing in this policy excludes,
+                    restricts or modifies your statutory
+                    rights under applicable consumer law.
+                </p>
+
+            </section>
+
+            <!-- Contact -->
+
+            <section class="refund-contact" id="contact">
+
+                <h2>8. Request a Return</h2>
+
+                <p>
+                    To arrange a return, refund, exchange or
+                    replacement, please contact our client
+                    services team with your order reference
+                    and details of your request.
+                </p>
+
+                <a class="refund-email"
+                   href="mailto:deira.shop@gmail.com">
+
+                    deira.shop@gmail.com
+
+                </a>
+
+                <a
+                    href="mailto:deira.shop@gmail.com?subject=DEIRA%20Return%20Request"
+                    class="refund-contact-btn"
+                >
+                    Request a Return
+                </a>
+
+            </section>
+
+        </article>
+
+    </div>
+
+</section>
 
 {% endblock %}

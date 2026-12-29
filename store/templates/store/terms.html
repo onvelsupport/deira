@@ -1,204 +1,604 @@
+
 {% extends 'store/base.html' %}
 
 {% block title %}Terms & Conditions | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-.page-title {
-  text-align: center;
-  font-family: 'Courier New', monospace;
-  font-size: 36px;
-  margin: 40px 0 60px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
+    .deira-terms {
+        max-width: 1200px;
+        margin: auto;
+        padding: 65px 5% 85px;
+    }
 
-.terms-container {
-  max-width: 900px;
-  margin: 0 auto 80px;
-  padding: 0 40px;
-}
+    .terms-heading {
+        text-align: center;
+        max-width: 650px;
+        margin: 0 auto 60px;
+    }
 
-.terms-container h2 {
-  font-family: 'Courier New', monospace;
-  font-size: 22px;
-  margin-top: 45px;
-  margin-bottom: 15px;
-  text-transform: uppercase;
-}
+    .terms-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 400;
+        margin: 0 0 18px;
+    }
 
-.terms-container p {
-  font-family: 'Courier New', monospace;
-  font-size: 18px;
-  line-height: 1.9;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 20px;
-}
+    .terms-updated {
+        font-size: 12px;
+        color: #77736c;
+        letter-spacing: 0.5px;
+    }
 
-hr {
-  margin: 40px 0;
-}
+    .terms-divider {
+        width: 45px;
+        height: 1px;
+        margin: 25px auto 0;
+        background: #a58a50;
+    }
 
-@media (max-width: 768px) {
-  .page-title {
-    font-size: 24px;
-    margin: 20px 0 40px;
-  }
+    /* Terms layout */
 
-  .terms-container {
-    padding: 0 24px;
-  }
+    .terms-layout {
+        display: grid;
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 65px;
+        align-items: start;
+    }
 
-  .terms-container h2 {
-    font-size: 18px;
-  }
+    /* Contents navigation */
 
-  .terms-container p {
-    font-size: 16px;
-    line-height: 1.8;
-  }
-}
+    .terms-navigation {
+        position: sticky;
+        top: 25px;
+        background: #f2efe9;
+        padding: 25px 20px;
+    }
+
+    .terms-navigation h2 {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #8b713c;
+        margin: 0 0 18px;
+    }
+
+    .terms-navigation a {
+        display: block;
+        font-size: 12px;
+        line-height: 1.6;
+        padding: 10px 0;
+        color: #5c574f;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .terms-navigation a:hover {
+        color: #8b713c;
+        text-decoration: underline;
+    }
+
+    /* Terms content */
+
+    .terms-content {
+        min-width: 0;
+    }
+
+    .terms-intro {
+        font-size: 15px;
+        line-height: 1.9;
+        color: #55514b;
+        margin: 0 0 35px;
+    }
+
+    .terms-section {
+        border-top: 1px solid #ded9d0;
+        padding: 30px 0;
+        scroll-margin-top: 30px;
+    }
+
+    .terms-section h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #191919;
+        margin: 0 0 20px;
+    }
+
+    .terms-section p,
+    .terms-section li {
+        color: #55514b;
+        font-size: 14px;
+        line-height: 1.95;
+    }
+
+    .terms-section p {
+        margin: 0 0 16px;
+    }
+
+    .terms-section ul {
+        padding-left: 20px;
+        margin: 16px 0;
+    }
+
+    .terms-section li {
+        margin-bottom: 8px;
+        padding-left: 4px;
+    }
+
+    .terms-section li::marker {
+        color: #a58a50;
+    }
+
+    .terms-section a {
+        color: #8b713c;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Delivery information */
+
+    .terms-delivery {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #f2efe9;
+        margin: 25px 0;
+    }
+
+    .delivery-item {
+        padding: 25px 18px;
+        text-align: center;
+    }
+
+    .delivery-item:first-child {
+        border-right: 1px solid #ded9d0;
+    }
+
+    .delivery-value {
+        display: block;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+        color: #8b713c;
+        margin-bottom: 8px;
+    }
+
+    .delivery-label {
+        color: #77736c;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    /* Contact section */
+
+    .terms-contact {
+        padding: 32px;
+        background: #f2efe9;
+        margin-top: 25px;
+    }
+
+    .terms-contact h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 26px;
+        font-weight: 400;
+        margin: 0 0 18px;
+    }
+
+    .terms-contact p {
+        color: #77736c;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .terms-contact-email {
+        font-size: 14px;
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .terms-contact-btn {
+        display: block;
+        max-width: 280px;
+        padding: 17px 20px;
+        margin-top: 25px;
+        background: #191919;
+        color: white;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        transition: background 0.2s;
+    }
+
+    .terms-contact-btn:hover {
+        background: #8b713c;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 850px) {
+        .terms-layout {
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+
+        .terms-navigation {
+            position: static;
+        }
+
+        .terms-nav-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .deira-terms {
+            padding: 40px 20px 50px;
+        }
+
+        .terms-heading {
+            margin-bottom: 35px;
+        }
+
+        .terms-navigation {
+            padding: 20px;
+        }
+
+        .terms-navigation a {
+            font-size: 11px;
+        }
+
+        .terms-section {
+            padding: 25px 0;
+        }
+
+        .terms-section h2 {
+            font-size: 22px;
+        }
+
+        .terms-section p,
+        .terms-section li {
+            font-size: 13px;
+        }
+
+        .delivery-value {
+            font-size: 20px;
+        }
+
+        .terms-contact {
+            padding: 25px 20px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<h1 class="page-title">Terms & Conditions</h1>
+<section class="deira-terms">
 
-<div class="terms-container">
+    <div class="terms-heading">
 
-  <p>
-    LAST UPDATED: JUNE 2026
-  </p>
+        <h1>Terms & Conditions</h1>
 
-  <h2>1. Acceptance Of Terms</h2>
+        <p class="terms-updated">
+            Last updated: December 2026
+        </p>
 
-  <p>
-    BY ACCESSING OR USING DEIRA.SHOP, YOU AGREE TO BE BOUND BY
-    THESE TERMS AND CONDITIONS. IF YOU DO NOT AGREE WITH ANY PART OF
-    THESE TERMS, PLEASE DO NOT USE THIS WEBSITE.
-  </p>
+        <div class="terms-divider"></div>
 
-  <hr>
+    </div>
 
-  <h2>2. Products & Orders</h2>
+    <div class="terms-layout">
 
-  <p>
-    ALL PRODUCTS DISPLAYED ON DEIRA.SHOP ARE SUBJECT TO
-    AVAILABILITY.
-  </p>
+        <!-- Terms navigation -->
 
-  <p>
-    WE RESERVE THE RIGHT TO REFUSE, CANCEL, OR LIMIT ANY ORDER
-    FOR REASONS INCLUDING SUSPECTED FRAUD, PRODUCT AVAILABILITY,
-    OR ERRORS IN PRODUCT INFORMATION OR PRICING.
-  </p>
+        <nav class="terms-navigation"
+             aria-label="Terms and conditions contents">
 
-  <hr>
+            <h2>Contents</h2>
 
-  <h2>3. Pricing & Payments</h2>
+            <div class="terms-nav-links">
 
-  <p>
-    ALL PRICES DISPLAYED ON THE WEBSITE ARE SHOWN IN THE APPLICABLE
-    CURRENCY AT CHECKOUT.
-  </p>
+                <a href="#acceptance">Acceptance of Terms</a>
+                <a href="#products">Products & Orders</a>
+                <a href="#payments">Pricing & Payments</a>
+                <a href="#shipping">Shipping & Delivery</a>
+                <a href="#returns">Returns & Refunds</a>
+                <a href="#intellectual-property">Intellectual Property</a>
+                <a href="#liability">Liability</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#changes">Changes to Terms</a>
+                <a href="#contact">Contact Information</a>
 
-  <p>
-    PAYMENTS ARE PROCESSED SECURELY THROUGH AUTHORISED PAYMENT
-    PROVIDERS INCLUDING STRIPE.
-  </p>
+            </div>
 
-  <hr>
+        </nav>
 
-  <h2>4. Shipping & Delivery</h2>
+        <!-- Main terms -->
 
-  <p>
-    ORDERS ARE TYPICALLY PROCESSED WITHIN 1 WORKING DAY.
-  </p>
+        <article class="terms-content">
 
-  <p>
-    ESTIMATED DELIVERY TIMES ARE 1–2 WORKING DAYS AFTER DISPATCH,
-    HOWEVER DELIVERY TIMES ARE ESTIMATES AND MAY BE AFFECTED BY
-    COURIER DELAYS OR CIRCUMSTANCES OUTSIDE OUR CONTROL.
-  </p>
+            <p class="terms-intro">
+                Welcome to DEIRA. These terms describe the
+                conditions applicable when browsing our website
+                and purchasing products through deira.shop.
+                Please read them carefully before placing an order.
+            </p>
 
-  <p>
-    CUSTOMERS WILL RECEIVE SHIPPING CONFIRMATION ONCE AN ORDER
-    HAS BEEN DISPATCHED.
-  </p>
+            <section class="terms-section" id="acceptance">
 
-  <p>
-    CUSTOMERS ARE RESPONSIBLE FOR PROVIDING ACCURATE SHIPPING
-    INFORMATION. WE ARE NOT RESPONSIBLE FOR DELAYS OR LOSSES
-    RESULTING FROM INCORRECT ADDRESS DETAILS PROVIDED AT CHECKOUT.
-  </p>
+                <h2>1. Acceptance of Terms</h2>
 
-  <hr>
+                <p>
+                    These terms apply to your use of deira.shop
+                    and purchases made through our website.
+                    By placing an order, you agree to the terms
+                    presented at the time of purchase.
+                </p>
 
-  <h2>5. Returns & Refunds</h2>
+                <p>
+                    Nothing in these terms affects your
+                    statutory consumer rights.
+                </p>
 
-  <p>
-    RETURNS AND REFUNDS ARE GOVERNED BY OUR REFUND POLICY.
-  </p>
+            </section>
 
-  <p>
-    IF AN ORDER ARRIVES DEFECTIVE, INCORRECT, OR INCOMPLETE,
-    CUSTOMERS SHOULD CONTACT US WITHIN 48 HOURS OF DELIVERY.
-  </p>
+            <section class="terms-section" id="products">
 
-  <hr>
+                <h2>2. Products & Orders</h2>
 
-  <h2>6. Intellectual Property</h2>
+                <p>
+                    All products displayed on deira.shop
+                    are subject to availability.
+                </p>
 
-  <p>
-    ALL CONTENT ON THIS WEBSITE, INCLUDING TEXT, IMAGES, LOGOS,
-    PRODUCT DESIGNS, GRAPHICS, AND BRANDING, IS THE PROPERTY OF
-    DEIRA OR ITS LICENSORS AND MAY NOT BE REPRODUCED WITHOUT
-    WRITTEN PERMISSION.
-  </p>
+                <p>
+                    We aim to ensure that product descriptions,
+                    images and pricing are accurate.
+                    Product colours and appearance may vary
+                    slightly depending on your device display.
+                </p>
 
-  <hr>
+                <p>
+                    We may refuse or cancel orders where there
+                    are legitimate reasons, including suspected
+                    fraud, unavailable stock or genuine pricing
+                    or product information errors, subject to
+                    applicable law.
+                </p>
 
-  <h2>7. Limitation Of Liability</h2>
+                <p>
+                    If we cancel an order for which payment
+                    has been received and no goods are supplied,
+                    the relevant payment will be refunded.
+                </p>
 
-  <p>
-    TO THE MAXIMUM EXTENT PERMITTED BY LAW, DEIRA SHALL NOT
-    BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-    DAMAGES ARISING FROM THE USE OF THIS WEBSITE OR THE PURCHASE
-    OF PRODUCTS THROUGH IT.
-  </p>
+            </section>
 
-  <hr>
+            <section class="terms-section" id="payments">
 
-  <h2>8. Privacy</h2>
+                <h2>3. Pricing & Payments</h2>
 
-  <p>
-    YOUR USE OF THIS WEBSITE IS ALSO GOVERNED BY OUR PRIVACY POLICY.
-  </p>
+                <p>
+                    Product prices are displayed in the
+                    applicable currency. Your total purchase
+                    amount and any applicable delivery charges
+                    will be displayed before payment.
+                </p>
 
-  <hr>
+                <p>
+                    Payments are processed through third-party
+                    payment providers, including Stripe,
+                    Square and PayPal, where available.
+                </p>
 
-  <h2>9. Changes To These Terms</h2>
+                <p>
+                    Orders are subject to successful payment
+                    and the applicable order acceptance process.
+                </p>
 
-  <p>
-    WE RESERVE THE RIGHT TO UPDATE OR MODIFY THESE TERMS AT ANY
-    TIME. UPDATED TERMS WILL BE POSTED ON THIS PAGE.
-  </p>
+            </section>
 
-  <hr>
+            <section class="terms-section" id="shipping">
 
-  <h2>10. Contact Information</h2>
+                <h2>4. Shipping & Delivery</h2>
 
-  <p>
-    FOR QUESTIONS REGARDING THESE TERMS OR YOUR ORDER, PLEASE
-    CONTACT:
-  </p>
+                <div class="terms-delivery">
 
-  <p>
-    DEIRA.SHOP@GMAIL.COM
-  </p>
+                    <div class="delivery-item">
 
-</div>
+                        <span class="delivery-value">
+                            1 Working Day
+                        </span>
+
+                        <span class="delivery-label">
+                            Typical order processing time
+                        </span>
+
+                    </div>
+
+                    <div class="delivery-item">
+
+                        <span class="delivery-value">
+                            1–2 Working Days
+                        </span>
+
+                        <span class="delivery-label">
+                            Estimated delivery after dispatch
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    Delivery times are estimates and may vary
+                    depending on product availability, destination,
+                    courier services and other circumstances.
+                </p>
+
+                <p>
+                    Customers will receive shipping confirmation
+                    once their order has been dispatched.
+                </p>
+
+                <p>
+                    Please ensure that your delivery address
+                    is accurate and complete when placing an order.
+                    Contact us promptly if you discover an error.
+                </p>
+
+                <p>
+                    Nothing in this section excludes our
+                    responsibilities for delivery or your
+                    statutory remedies.
+                </p>
+
+                <p>
+                    To check the progress of your purchase,
+                    visit our
+                    <a href="{% url 'tracking' %}">
+                        order tracking page
+                    </a>.
+                </p>
+
+            </section>
+
+            <section class="terms-section" id="returns">
+
+                <h2>5. Returns & Refunds</h2>
+
+                <p>
+                    Returns, cancellations and refunds are
+                    handled in accordance with our
+                    <a href="{% url 'refund' %}">
+                        Returns & Refunds Policy
+                    </a>
+                    and applicable consumer law.
+                </p>
+
+                <p>
+                    If an order arrives defective, damaged,
+                    incorrect or incomplete, please contact
+                    us as soon as reasonably possible.
+                </p>
+
+                <p>
+                    This does not restrict any statutory time
+                    limits or remedies available to you.
+                </p>
+
+            </section>
+
+            <section class="terms-section"
+                     id="intellectual-property">
+
+                <h2>6. Intellectual Property</h2>
+
+                <p>
+                    Website content, including text, images,
+                    logos, graphics and branding, belongs to
+                    DEIRA or its respective rights holders
+                    where applicable.
+                </p>
+
+                <p>
+                    Such content must not be reproduced or
+                    commercially distributed without appropriate
+                    permission, except where permitted by law.
+                </p>
+
+            </section>
+
+            <section class="terms-section" id="liability">
+
+                <h2>7. Liability</h2>
+
+                <p>
+                    Nothing in these terms excludes or limits
+                    liability where doing so would be unlawful.
+                </p>
+
+                <p>
+                    These terms do not restrict our
+                    responsibilities for defective or
+                    misdescribed goods, death or personal
+                    injury caused by negligence, fraud,
+                    or any other liability that cannot
+                    lawfully be excluded.
+                </p>
+
+            </section>
+
+            <section class="terms-section" id="privacy">
+
+                <h2>8. Privacy</h2>
+
+                <p>
+                    Information about how we collect, use and
+                    protect your personal data is provided
+                    in our
+                    <a href="{% url 'privacy' %}">
+                        Privacy Policy
+                    </a>.
+                </p>
+
+            </section>
+
+            <section class="terms-section" id="changes">
+
+                <h2>9. Changes to These Terms</h2>
+
+                <p>
+                    We may update these terms from time
+                    to time. Revised terms will be published
+                    on this page with an updated date.
+                </p>
+
+                <p>
+                    Changes will not retrospectively alter
+                    existing purchase agreements or remove
+                    rights that have already arisen.
+                </p>
+
+            </section>
+
+            <section class="terms-contact" id="contact">
+
+                <h2>10. Contact Information</h2>
+
+                <p>
+                    For questions about these terms,
+                    your purchase or our products,
+                    please contact our client services team.
+                </p>
+
+                <a
+                    href="mailto:deira.shop@gmail.com"
+                    class="terms-contact-email"
+                >
+                    deira.shop@gmail.com
+                </a>
+
+                <a
+                    href="{% url 'contact' %}"
+                    class="terms-contact-btn"
+                >
+                    Contact Client Services
+                </a>
+
+            </section>
+
+        </article>
+
+    </div>
+
+</section>
 
 {% endblock %}

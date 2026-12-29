@@ -1,255 +1,764 @@
+
 {% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-  .product-detail-container {
-    max-width: 1100px;
-    margin: 60px auto;
-    padding: 0 40px 60px;
-  }
-
-  .product-detail {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 50px;
-    align-items: start;
-  }
-
-  .product-images {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  #mainImage {
-    width: 100%;
-    max-width: 500px;
-    background: #ddd;
-  }
-
-  .thumbnail-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .thumbnail-row img {
-    width: 70px;
-    height: 70px;
-    object-fit: cover;
-    cursor: pointer;
-    border: 1px solid #ddd;
-  }
-
-  .thumbnail-row img:hover {
-    border: 1px solid black;
-  }
-
-  .product-info {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .product-info h1 {
-    font-size: 28px;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    font-family: 'Courier New', monospace;
-  }
-
-  .price {
-    font-size: 20px;
-    margin-bottom: 20px;
-    font-family: 'Courier New', monospace;
-  }
-
-  .size-section {
-    margin-bottom: 20px;
-  }
-
-  .size-label {
-    font-size: 14px;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    font-family: 'Courier New', monospace;
-  }
-
-  .size-options {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .size-options input {
-    display: none;
-  }
-
-  .size-options span {
-    width: 65px;
-    height: 65px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid black;
-    font-family: 'Courier New', monospace;
-  }
-
-  .size-options input:checked + span {
-    background: black;
-    color: white;
-  }
-
-  .size-disabled {
-    width: 65px;
-    height: 65px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #ccc;
-    color: #999;
-  }
-
-  .status {
-    margin: 10px 0 20px;
-    font-size: 14px;
-    text-transform: uppercase;
-    font-family: 'Courier New', monospace;
-  }
-
-  .buy-btn {
-    width: 240px;
-    padding: 14px;
-    background: black;
-    color: white;
-    border: none;
-    font-family: 'Courier New', monospace;
-    margin-bottom: 25px;
-  }
-
-  .buy-btn:disabled {
-    background: #999;
-  }
-
-  .description {
-    font-size: 14px;
-    text-transform: uppercase;
-    font-family: 'Courier New', monospace;
-    line-height: 1.7;
-  }
-
-  @media (max-width: 800px) {
-    .product-detail {
-      grid-template-columns: 1fr;
-      gap: 25px;
+    .deira-product-detail {
+        max-width: 1450px;
+        margin: auto;
+        padding: 25px 5% 80px;
     }
 
-    .product-detail-container {
-      padding: 0 20px;
+    /* Breadcrumb */
+
+    .product-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        color: #77736c;
+        margin-bottom: 30px;
     }
 
-    .product-info h1 {
-      font-size: 22px;
+    .product-breadcrumb a:hover {
+        color: #a58a50;
     }
-  }
+
+    /* Main product layout */
+
+    .product-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 65px;
+        align-items: start;
+    }
+
+    /* Image gallery */
+
+    .product-gallery {
+        display: grid;
+        grid-template-columns: 75px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .gallery-main {
+        position: relative;
+        background: #efede8;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+    }
+
+    #mainImage {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .gallery-main:hover #mainImage {
+        transform: scale(1.04);
+    }
+
+    .gallery-thumbnails {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .gallery-thumbnail {
+        width: 75px;
+        aspect-ratio: 4 / 5;
+        padding: 0;
+        border: 1px solid #ded9d0;
+        background: #efede8;
+        cursor: pointer;
+        overflow: hidden;
+        transition: border-color 0.2s;
+    }
+
+    .gallery-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .gallery-thumbnail.active,
+    .gallery-thumbnail:hover {
+        border-color: #a58a50;
+    }
+
+    .product-sold-out-label {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: #191919;
+        color: white;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 10px 16px;
+    }
+
+    /* Product information */
+
+    .product-information {
+        padding: 12px 0;
+    }
+
+    .product-brand {
+        color: #8b713c;
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin: 0 0 18px;
+    }
+
+    .product-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(30px, 4vw, 46px);
+        font-weight: 400;
+        line-height: 1.2;
+        margin: 0 0 20px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-price {
+        font-size: 23px;
+        color: #191919;
+        margin: 0;
+        font-weight: 400;
+    }
+
+    .product-line {
+        height: 1px;
+        background: #ded9d0;
+        margin: 30px 0;
+    }
+
+    /* Size selection */
+
+    .product-size-section {
+        margin-bottom: 25px;
+        border: 0;
+        padding: 0;
+        min-width: 0;
+    }
+
+    .product-size-label {
+        font-size: 12px;
+        color: #191919;
+        margin-bottom: 15px;
+        padding: 0;
+    }
+
+    .product-size-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .product-size-option {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .product-size-option input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .product-size-option span,
+    .product-size-unavailable {
+        min-width: 65px;
+        padding: 15px 18px;
+        min-height: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px solid #d8d2c7;
+        background: transparent;
+        font-size: 13px;
+        transition: background 0.2s,
+                    border-color 0.2s;
+    }
+
+    .product-size-option input:checked + span {
+        background: #191919;
+        color: white;
+        border-color: #191919;
+    }
+
+    .product-size-option input:focus-visible + span {
+        outline: 2px solid #a58a50;
+        outline-offset: 3px;
+    }
+
+    .product-size-unavailable {
+        color: #999;
+        text-decoration: line-through;
+        background: #f0ede8;
+        cursor: not-allowed;
+    }
+
+    /* Availability */
+
+    .product-availability {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: #5f7056;
+        margin: 20px 0;
+    }
+
+    .availability-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #7d9172;
+    }
+
+    .product-unavailable {
+        color: #77736c;
+    }
+
+    .product-unavailable .availability-dot {
+        background: #999;
+    }
+
+    /* Add to bag */
+
+    .add-to-bag {
+        width: 100%;
+        padding: 20px 24px;
+        border: none;
+        color: white;
+        background: #191919;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: background 0.25s;
+    }
+
+    .add-to-bag:hover:not(:disabled) {
+        background: #8b713c;
+    }
+
+    .add-to-bag:disabled {
+        background: #a6a29b;
+        cursor: not-allowed;
+    }
+
+    /* Product details */
+
+    .product-accordions {
+        margin-top: 35px;
+    }
+
+    .product-accordion {
+        border-top: 1px solid #ded9d0;
+    }
+
+    .product-accordion:last-child {
+        border-bottom: 1px solid #ded9d0;
+    }
+
+    .product-accordion summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 20px 0;
+        font-size: 13px;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .product-accordion summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .product-accordion summary::after {
+        content: "+";
+        font-size: 20px;
+        font-weight: 300;
+        color: #a58a50;
+    }
+
+    .product-accordion[open] summary::after {
+        content: "−";
+    }
+
+    .product-accordion-content {
+        color: #77736c;
+        font-size: 13px;
+        line-height: 1.9;
+        padding: 0 0 22px;
+    }
+
+    .product-accordion-content a {
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    /* Tablet */
+
+    @media (max-width: 1050px) {
+        .product-layout {
+            gap: 35px;
+        }
+
+        .product-gallery {
+            grid-template-columns: 60px minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        .gallery-thumbnail {
+            width: 60px;
+        }
+    }
+
+    /* Mobile */
+
+    @media (max-width: 768px) {
+        .deira-product-detail {
+            padding: 18px 18px 50px;
+        }
+
+        .product-breadcrumb {
+            margin-bottom: 20px;
+            font-size: 10px;
+        }
+
+        .product-layout {
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        .product-gallery {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 12px;
+        }
+
+        .gallery-main {
+            aspect-ratio: 1 / 1;
+        }
+
+        .gallery-thumbnails {
+            flex-direction: row;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .gallery-thumbnail {
+            width: 65px;
+            height: 75px;
+            flex-shrink: 0;
+        }
+
+        .product-information {
+            padding: 0;
+        }
+
+        .product-brand {
+            margin-bottom: 12px;
+        }
+
+        .product-name {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .product-price {
+            font-size: 20px;
+        }
+
+        .product-line {
+            margin: 25px 0;
+        }
+
+        .add-to-bag {
+            padding: 19px 20px;
+        }
+
+        .product-size-option span,
+        .product-size-unavailable {
+            min-width: 55px;
+            padding: 12px 15px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #mainImage {
+            transition: none;
+        }
+    }
 </style>
 {% endblock %}
 
-
 {% block content %}
-<div class="product-detail-container">
-  <div class="product-detail">
 
-    <!-- IMAGES -->
-    <div class="product-images">
-      <img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}">
+<section class="deira-product-detail">
 
-      <div class="thumbnail-row">
-        <img src="{{ product.image.url }}" onclick="changeImage(this)">
+    <!-- Breadcrumb -->
 
-        {% for img in product.images.all %}
-          <img src="{{ img.image.url }}" onclick="changeImage(this)">
-        {% endfor %}
-      </div>
-    </div>
+    <nav class="product-breadcrumb" aria-label="Breadcrumb">
 
-    <!-- PRODUCT INFO -->
-    <div class="product-info">
+        <a href="{% url 'home' %}">
+            Collection
+        </a>
 
-      <!-- NAME -->
-      <h1>{{ product.name }}</h1>
+        <span aria-hidden="true">›</span>
 
-      <!-- PRICE -->
-      <p class="price">£{{ product.price }}</p>
+        <span aria-current="page">
+            {{ product.name }}
+        </span>
 
-      {% if product.sold_out %}
+    </nav>
 
-        <!-- SIZES -->
-        {% if product.sizes.exists %}
-        <div class="size-section">
-          <p class="size-label">SELECT SIZE</p>
-          <div class="size-options">
-            {% for size in product.sizes.all %}
-              <span class="size-disabled">{{ size.size }}</span>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
+    <div class="product-layout">
 
-        <!-- STATUS -->
-        <p class="status">SOLD OUT</p>
+        <!-- Product gallery -->
 
-        <!-- BUTTON -->
-        <button class="buy-btn" disabled>SOLD OUT</button>
+        <div class="product-gallery">
 
-      {% else %}
+            <div class="gallery-thumbnails">
 
-        <form method="post" action="{% url 'add_to_cart' product.id %}">
-          {% csrf_token %}
+                {% if product.image %}
 
-          <!-- SIZES -->
-          {% if product.sizes.exists %}
-          <div class="size-section">
-            <p class="size-label">SELECT SIZE</p>
-            <div class="size-options">
-              {% for size in product.sizes.all %}
-                {% if size.stock > 0 %}
-                  <label>
-                    <input type="radio" name="size" value="{{ size.size }}" required>
-                    <span>{{ size.size }}</span>
-                  </label>
-                {% else %}
-                  <span class="size-disabled">{{ size.size }}</span>
+                    <button
+                        type="button"
+                        class="gallery-thumbnail active"
+                        onclick="changeProductImage(this)"
+                        aria-label="View primary product image"
+                        aria-pressed="true"
+                    >
+
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    </button>
+
                 {% endif %}
-              {% endfor %}
+
+                {% for img in product.images.all %}
+
+                    {% if img.image %}
+
+                        <button
+                            type="button"
+                            class="gallery-thumbnail"
+                            onclick="changeProductImage(this)"
+                            aria-label="View product image {{ forloop.counter|add:1 }}"
+                            aria-pressed="false"
+                        >
+
+                            <img
+                                src="{{ img.image.url }}"
+                                alt="{{ product.name }} alternate view"
+                            >
+
+                        </button>
+
+                    {% endif %}
+
+                {% endfor %}
+
             </div>
-          </div>
-          {% endif %}
 
-          <!-- STATUS -->
-          <p class="status">AVAILABLE</p>
+            <div class="gallery-main">
 
-          <!-- BUTTON -->
-          <button type="submit" class="buy-btn">ADD TO CART</button>
-        </form>
+                <img
+                    id="mainImage"
+                    {% if product.image %}
+                        src="{{ product.image.url }}"
+                    {% else %}
+                        hidden
+                    {% endif %}
+                    alt="{{ product.name }}"
+                >
 
-      {% endif %}
+                {% if product.sold_out %}
 
-      <!-- DESCRIPTION (LAST) 
-      <p class="description">
-        {% if product.description %}
-          {{ product.description }}
-        {% else %}
-          NO DESCRIPTION AVAILABLE.
-        {% endif %}
-      </p>-->
+                    <span class="product-sold-out-label">
+                        Sold Out
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Product information -->
+
+        <div class="product-information">
+
+            <p class="product-brand">
+                DEIRA
+            </p>
+
+            <h1 class="product-name">
+                {{ product.name }}
+            </h1>
+
+            <p class="product-price">
+                £{{ product.price|floatformat:2 }}
+            </p>
+
+            <div class="product-line"></div>
+
+            {% if product.sold_out %}
+
+                {% if product.sizes.exists %}
+
+                    <fieldset class="product-size-section">
+
+                        <legend class="product-size-label">
+                            Select Size
+                        </legend>
+
+                        <div class="product-size-options">
+
+                            {% for size in product.sizes.all %}
+
+                                <span class="product-size-unavailable">
+                                    {{ size.size }}
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </fieldset>
+
+                {% endif %}
+
+                <p class="product-availability product-unavailable">
+
+                    <span class="availability-dot"></span>
+
+                    Currently unavailable
+
+                </p>
+
+                <button class="add-to-bag" disabled>
+                    Sold Out
+                </button>
+
+            {% else %}
+
+                <form method="post"
+                      action="{% url 'add_to_cart' product.id %}"
+                      id="addToBagForm">
+
+                    {% csrf_token %}
+
+                    {% if product.sizes.exists %}
+
+                        <fieldset class="product-size-section">
+
+                            <legend class="product-size-label">
+                                Select Size
+                            </legend>
+
+                            <div class="product-size-options">
+
+                                {% for size in product.sizes.all %}
+
+                                    {% if size.stock > 0 %}
+
+                                        <label class="product-size-option">
+
+                                            <input
+                                                type="radio"
+                                                name="size"
+                                                value="{{ size.size }}"
+                                                required
+                                            >
+
+                                            <span>
+                                                {{ size.size }}
+                                            </span>
+
+                                        </label>
+
+                                    {% else %}
+
+                                        <span
+                                            class="product-size-unavailable"
+                                            title="Out of stock"
+                                        >
+                                            {{ size.size }}
+                                        </span>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </div>
+
+                        </fieldset>
+
+                    {% endif %}
+
+                    <p class="product-availability"
+                       id="productAvailability">
+
+                        <span class="availability-dot"></span>
+
+                        <span id="availabilityText">
+                            Available
+                        </span>
+
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="add-to-bag"
+                        id="addToBagButton"
+                    >
+                        Add to Shopping Bag
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <!-- Expandable product details -->
+
+            <div class="product-accordions">
+
+                {% if product.description %}
+
+                    <details class="product-accordion" open>
+
+                        <summary>
+                            Product Details
+                        </summary>
+
+                        <div class="product-accordion-content">
+                            {{ product.description|linebreaksbr }}
+                        </div>
+
+                    </details>
+
+                {% endif %}
+
+                <details class="product-accordion">
+
+                    <summary>
+                        Delivery & Returns
+                    </summary>
+
+                    <div class="product-accordion-content">
+
+                        For delivery enquiries, please contact
+                        our client services team.
+
+                        For information regarding returns
+                        and refunds, view our
+                        <a href="{% url 'refund' %}">
+                            returns policy
+                        </a>.
+
+                    </div>
+
+                </details>
+
+                <details class="product-accordion">
+
+                    <summary>
+                        Client Services
+                    </summary>
+
+                    <div class="product-accordion-content">
+
+                        Need help choosing your product?
+
+                        <a href="{% url 'contact' %}">
+                            Contact our client services team.
+                        </a>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        </div>
 
     </div>
-  </div>
-</div>
 
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
 <script>
-function changeImage(el) {
-  document.getElementById("mainImage").src = el.src;
-}
+    function changeProductImage(button) {
+
+        const thumbnail = button.querySelector("img");
+        const mainImage = document.getElementById("mainImage");
+
+        mainImage.src = thumbnail.src;
+        mainImage.alt = thumbnail.alt;
+        mainImage.hidden = false;
+
+        document.querySelectorAll(".gallery-thumbnail")
+            .forEach(item => {
+                item.classList.remove("active");
+                item.setAttribute("aria-pressed", "false");
+            });
+
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+    }
+
+    const gallery = document.querySelector(".gallery-thumbnails");
+    const mainImage = document.getElementById("mainImage");
+
+    if (mainImage.hidden && gallery.querySelector("button")) {
+        changeProductImage(gallery.querySelector("button"));
+    }
+
+    const addToBagForm = document.getElementById("addToBagForm");
+
+    if (addToBagForm) {
+
+        const button = document.getElementById("addToBagButton");
+        const sizeSection = addToBagForm.querySelector(
+            ".product-size-section"
+        );
+
+        if (
+            sizeSection &&
+            !sizeSection.querySelector('input[name="size"]')
+        ) {
+            button.disabled = true;
+            button.textContent = "Sold Out";
+
+            document.getElementById("productAvailability")
+                .classList.add("product-unavailable");
+
+            document.getElementById("availabilityText")
+                .textContent = "Currently unavailable";
+        }
+    }
 </script>
 {% endblock %}

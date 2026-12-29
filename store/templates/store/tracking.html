@@ -1,110 +1,316 @@
+
 {% extends 'store/base.html' %}
 
-{% block title %}Track Order | DEIRA{% endblock %}
+{% block title %}Track Your Order | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-  .page-title {
-    text-align: center;
-    font-family: 'Courier New', monospace;
-    font-size: 36px;
-    margin: 30px 0 60px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    line-height: 1.2;
-  }
-
-  .tracking-page {
-    max-width: 700px;
-    margin: 0 auto 80px;
-    padding: 0 40px;
-    text-align: center;
-  }
-
-  .tracking-page p {
-    font-family: 'Courier New', monospace;
-    font-size: 18px;
-    line-height: 1.9;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 35px;
-  }
-
-  .tracking-box {
-    background: #fff;
-    border: 1px solid #ddd;
-    padding: 35px;
-  }
-
-  .tracking-box input {
-    width: 100%;
-    padding: 15px;
-    border: 1px solid #bbb;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    margin-bottom: 18px;
-    text-transform: uppercase;
-  }
-
-  .tracking-box button {
-    width: 100%;
-    padding: 15px;
-    background: #000;
-    color: #fff;
-    border: none;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    cursor: pointer;
-    text-transform: uppercase;
-  }
-
-  .tracking-box button:hover {
-    opacity: 0.85;
-  }
-
-  @media (max-width: 768px) {
-    .page-title {
-      font-size: 24px;
-      margin: 20px 0 40px;
-      letter-spacing: 1px;
-      padding: 0 16px;
+    .deira-tracking {
+        max-width: 650px;
+        margin: auto;
+        padding: 65px 24px 90px;
     }
 
-    .tracking-page {
-      padding: 0 24px;
+    /* Page introduction */
+
+    .tracking-heading {
+        text-align: center;
+        margin-bottom: 38px;
     }
 
-    .tracking-page p {
-      font-size: 16px;
-      line-height: 1.8;
+    .tracking-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 400;
+        letter-spacing: -0.5px;
+        margin: 0 0 18px;
     }
 
-    .tracking-box {
-      padding: 24px;
+    .tracking-heading p {
+        color: #77736c;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 450px;
+        margin: auto;
     }
-  }
+
+    .tracking-divider {
+        width: 45px;
+        height: 1px;
+        margin: 25px auto 0;
+        background: #a58a50;
+    }
+
+    /* Order lookup form */
+
+    .tracking-panel {
+        background: #f2efe9;
+        padding: 40px;
+    }
+
+    .tracking-panel h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+        font-weight: 400;
+        margin: 0 0 25px;
+    }
+
+    .tracking-field {
+        margin-bottom: 25px;
+    }
+
+    .tracking-field label {
+        display: block;
+        color: #191919;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .tracking-field input {
+        width: 100%;
+        padding: 17px 15px;
+        background: #ffffff;
+        border: 1px solid #d8d2c7;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 16px;
+        color: #191919;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .tracking-field input:focus {
+        border-color: #a58a50;
+        outline: 1px solid #a58a50;
+    }
+
+    .tracking-field input::placeholder {
+        color: #a09c95;
+        font-size: 13px;
+    }
+
+    .tracking-hint {
+        color: #77736c;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 9px;
+    }
+
+    .tracking-submit {
+        display: block;
+        width: 100%;
+        padding: 19px 20px;
+        border: none;
+        background: #191919;
+        color: white;
+        font-family: inherit;
+        font-size: 11px;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .tracking-submit:hover {
+        background: #8b713c;
+    }
+
+    /* Error messages */
+
+    .tracking-error {
+        background: #f9eeeb;
+        border-left: 3px solid #963f34;
+        color: #963f34;
+        padding: 15px 18px;
+        font-size: 12px;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    .tracking-message {
+        background: #f2efe9;
+        border-left: 3px solid #a58a50;
+        padding: 15px 18px;
+        font-size: 12px;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    /* Customer assistance */
+
+    .tracking-help {
+        margin-top: 35px;
+        padding-top: 28px;
+        border-top: 1px solid #ded9d0;
+        text-align: center;
+    }
+
+    .tracking-help h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 23px;
+        font-weight: 400;
+        margin: 0 0 13px;
+    }
+
+    .tracking-help p {
+        color: #77736c;
+        font-size: 13px;
+        line-height: 1.9;
+        margin: 0 auto 22px;
+        max-width: 420px;
+    }
+
+    .tracking-contact {
+        display: inline-block;
+        padding: 15px 25px;
+        border: 1px solid #d8d2c7;
+        color: #191919;
+        text-decoration: none;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: background 0.2s;
+    }
+
+    .tracking-contact:hover {
+        background: #f2efe9;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 600px) {
+        .deira-tracking {
+            padding: 40px 18px 50px;
+        }
+
+        .tracking-heading {
+            margin-bottom: 30px;
+        }
+
+        .tracking-heading p {
+            font-size: 13px;
+        }
+
+        .tracking-panel {
+            padding: 28px 22px;
+        }
+
+        .tracking-panel h2 {
+            font-size: 23px;
+        }
+
+        .tracking-help {
+            margin-top: 28px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<h1 class="page-title">Track Order</h1>
+<section class="deira-tracking">
 
-<section class="tracking-page">
-  <p>
-    ENTER YOUR ORDER NUMBER BELOW TO VIEW THE LATEST STATUS OF YOUR ORDER.
-  </p>
+    <div class="tracking-heading">
 
-  <form class="tracking-box" method="GET" action="{% url 'tracking_result' %}">
-    <input
-      type="text"
-      name="order"
-      placeholder="ENTER ORDER NUMBER"
-      required
+        <h1>Track Your Order</h1>
+
+        <p>
+            Follow the progress of your DEIRA purchase,
+            from order confirmation to delivery.
+        </p>
+
+        <div class="tracking-divider"></div>
+
+    </div>
+
+    <!-- Django messages -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="tracking-message" role="status">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    {% if error %}
+
+        <div class="tracking-error" role="alert">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+    <!-- Order tracking form -->
+
+    <form
+        class="tracking-panel"
+        method="GET"
+        action="{% url 'tracking_result' %}"
     >
 
-    <button type="submit">Track Order</button>
-  </form>
+        <h2>Find Your Order</h2>
+
+        <div class="tracking-field">
+
+            <label for="orderNumber">
+                Order Reference
+            </label>
+
+            <input
+                type="text"
+                id="orderNumber"
+                name="order"
+                placeholder="Enter your order number"
+                value="{{ request.GET.order|default:'' }}"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-describedby="trackingHint"
+                required
+            >
+
+            <p class="tracking-hint" id="trackingHint">
+                Your order reference can be found in your
+                order confirmation.
+            </p>
+
+        </div>
+
+        <button
+            type="submit"
+            class="tracking-submit"
+        >
+            Track My Order
+        </button>
+
+    </form>
+
+    <!-- Client services -->
+
+    <div class="tracking-help">
+
+        <h2>Need Assistance?</h2>
+
+        <p>
+            If you cannot locate your order reference or
+            require assistance with your delivery,
+            our client services team is here to help.
+        </p>
+
+        <a
+            href="{% url 'contact' %}"
+            class="tracking-contact"
+        >
+            Contact Client Services
+        </a>
+
+    </div>
+
 </section>
 
 {% endblock %}

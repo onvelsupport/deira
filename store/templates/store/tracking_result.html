@@ -1,207 +1,624 @@
+
 {% extends 'store/base.html' %}
 
 {% block title %}Order Status | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-.status-page {
-  max-width: 850px;
-  margin: 0 auto;
-  padding: 70px 24px 110px;
-}
+    .deira-order-status {
+        max-width: 1100px;
+        margin: auto;
+        padding: 55px 5% 85px;
+    }
 
-.status-page h1 {
-  text-align: center;
-  font-family: 'Courier New', monospace;
-  font-size: 46px;
-  margin-bottom: 45px;
-  text-transform: uppercase;
-}
+    .order-heading {
+        text-align: center;
+        margin-bottom: 40px;
+    }
 
-.status-card {
-  background: white;
-  border: 1px solid #ddd;
-  padding: 40px;
-}
+    .order-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 400;
+        margin: 0 0 14px;
+    }
 
-.status-row {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #eee;
-  padding: 16px 0;
-  gap: 20px;
-}
+    .order-heading p {
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: #77736c;
+        margin: 0;
+    }
 
-.status-row:last-child {
-  border-bottom: none;
-}
+    /* Status overview */
 
-.label {
-  color: #666;
-  text-transform: uppercase;
-  font-size: 13px;
-}
+    .order-overview {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        background: #f2efe9;
+        margin-bottom: 35px;
+    }
 
-.value {
-  font-weight: bold;
-  text-align: right;
-}
+    .order-overview-item {
+        text-align: center;
+        padding: 28px 20px;
+        border-right: 1px solid #ded9d0;
+    }
 
-.actions {
-  margin-top: 35px;
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
+    .order-overview-item:last-child {
+        border-right: none;
+    }
 
-.btn {
-  padding: 14px 24px;
-  background: black;
-  color: white;
-  border: none;
-  text-decoration: none;
-  font-family: 'Courier New', monospace;
-  font-size: 13px;
-  text-transform: uppercase;
-  cursor: pointer;
-}
+    .overview-label {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #77736c;
+        margin-bottom: 14px;
+    }
 
-.btn-light {
-  background: white;
-  color: black;
-  border: 1px solid black;
-}
+    .overview-value {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 21px;
+        color: #191919;
+        overflow-wrap: anywhere;
+    }
 
-.btn-danger {
-  background: #8b0000;
-}
+    /* Status badges */
 
-.btn:hover {
-  opacity: 0.85;
-}
+    .order-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 13px;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.5;
+        background: #e9e1d0;
+        color: #80672f;
+    }
 
-.message {
-  text-align: center;
-  margin-bottom: 25px;
-  padding: 12px;
-  border: 1px solid #ddd;
-  background: #fff;
-}
+    .badge-success {
+        background: #e4ebe0;
+        color: #426044;
+    }
 
-@media(max-width: 600px) {
-  .status-page h1 {
-    font-size: 32px;
-  }
+    .badge-shipped {
+        background: #e5eaf0;
+        color: #3d5873;
+    }
 
-  .status-card {
-    padding: 25px;
-  }
+    .badge-cancelled {
+        background: #f3e1dd;
+        color: #963f34;
+    }
 
-  .status-row {
-    flex-direction: column;
-  }
+    .badge-pending {
+        background: #f1e7d4;
+        color: #84652d;
+    }
 
-  .value {
-    text-align: left;
-  }
+    /* Information layout */
 
-  .actions {
-    flex-direction: column;
-  }
+    .order-information {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
 
-  .btn {
-    text-align: center;
-    width: 100%;
-  }
-}
+    .order-panel {
+        border: 1px solid #ded9d0;
+        padding: 30px;
+    }
+
+    .order-panel h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+        font-weight: 400;
+        margin: 0 0 20px;
+    }
+
+    .order-detail-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 25px;
+        padding: 19px 0;
+        border-bottom: 1px solid #e5e0d7;
+    }
+
+    .order-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .order-label {
+        font-size: 12px;
+        color: #77736c;
+        flex-shrink: 0;
+    }
+
+    .order-value {
+        font-size: 13px;
+        text-align: right;
+        line-height: 1.6;
+        color: #191919;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    .tracking-number {
+        font-family: monospace;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+    }
+
+    .tracking-notice {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #77736c;
+        margin: 20px 0 0;
+        background: #f2efe9;
+        padding: 15px;
+    }
+
+    /* Order actions */
+
+    .order-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 35px;
+    }
+
+    .order-btn {
+        display: block;
+        text-align: center;
+        padding: 18px 20px;
+        background: #191919;
+        color: #ffffff;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid #191919;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .order-btn:hover {
+        background: #8b713c;
+        border-color: #8b713c;
+    }
+
+    .order-btn-outline {
+        color: #191919;
+        background: transparent;
+        border-color: #d8d2c7;
+    }
+
+    .order-btn-outline:hover {
+        color: #191919;
+        background: #f2efe9;
+        border-color: #d8d2c7;
+    }
+
+    .order-cancel {
+        margin-top: 35px;
+        padding-top: 25px;
+        border-top: 1px solid #ded9d0;
+        text-align: center;
+    }
+
+    .cancel-order-btn {
+        background: transparent;
+        border: none;
+        color: #963f34;
+        font-size: 12px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 10px;
+        cursor: pointer;
+    }
+
+    .cancel-order-btn:hover {
+        color: #6d2119;
+    }
+
+    /* Customer support */
+
+    .order-support {
+        text-align: center;
+        margin: 35px 0 0;
+        font-size: 12px;
+        line-height: 1.8;
+        color: #77736c;
+    }
+
+    .order-support a {
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    /* Django messages */
+
+    .order-message {
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        border-left: 3px solid #a58a50;
+        background: #f2efe9;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .order-message.error {
+        background: #f9eeeb;
+        border-color: #963f34;
+    }
+
+    .order-message.success {
+        background: #e4ebe0;
+        border-color: #426044;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 760px) {
+        .deira-order-status {
+            padding: 35px 18px 50px;
+        }
+
+        .order-information {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .order-overview-item {
+            padding: 20px 10px;
+        }
+
+        .overview-label {
+            font-size: 9px;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-value {
+            font-size: 17px;
+        }
+
+        .order-badge {
+            font-size: 10px;
+            padding: 7px 9px;
+        }
+
+        .order-panel {
+            padding: 23px 20px;
+        }
+
+        .order-panel h2 {
+            font-size: 23px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .order-overview {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .order-overview-item:first-child {
+            grid-column: 1 / -1;
+            border-right: none;
+            border-bottom: 1px solid #ded9d0;
+        }
+
+        .order-detail-row {
+            gap: 15px;
+        }
+
+        .order-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .order-heading {
+            margin-bottom: 30px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="status-page">
 
-  <h1>Order Status</h1>
+<section class="deira-order-status">
 
-  {% if messages %}
-    {% for message in messages %}
-      <div class="message">{{ message }}</div>
-    {% endfor %}
-  {% endif %}
+    <div class="order-heading">
 
-  <div class="status-card">
+        <h1>Your Order</h1>
 
-    <div class="status-row">
-      <div class="label">Order Number</div>
-      <div class="value">{{ order.order_number }}</div>
+        <p>
+            Order Reference: {{ order.order_number }}
+        </p>
+
     </div>
 
-    <div class="status-row">
-      <div class="label">Customer</div>
-      <div class="value">{{ order.full_name }}</div>
-    </div>
+    <!-- Django messages -->
 
-    <div class="status-row">
-      <div class="label">Email</div>
-      <div class="value">{{ order.email }}</div>
-    </div>
+    {% if messages %}
 
-    <div class="status-row">
-      <div class="label">Date Ordered</div>
-      <div class="value">{{ order.created_at|date:"d F Y" }}</div>
-    </div>
+        {% for message in messages %}
 
-    <div class="status-row">
-      <div class="label">Payment Status</div>
-      <div class="value">
-        {% if order.is_paid %}
-          Paid
-        {% else %}
-          Awaiting Payment
-        {% endif %}
-      </div>
-    </div>
+            <div class="order-message {{ message.tags }}"
+                 role="status">
 
-    <div class="status-row">
-      <div class="label">Order Status</div>
-      <div class="value">{{ order.status }}</div>
-    </div>
+                {{ message }}
 
-    {% if order.tracking_number %}
-    <div class="status-row">
-      <div class="label">Tracking Number</div>
-      <div class="value">{{ order.tracking_number }}</div>
-    </div>
+            </div>
+
+        {% endfor %}
+
     {% endif %}
 
-    {% if order.courier %}
-    <div class="status-row">
-      <div class="label">Courier</div>
-      <div class="value">{{ order.courier }}</div>
+    <!-- Order overview -->
+
+    <div class="order-overview">
+
+        <div class="order-overview-item">
+
+            <span class="overview-label">
+                Order Reference
+            </span>
+
+            <span class="overview-value">
+                {{ order.order_number }}
+            </span>
+
+        </div>
+
+        <div class="order-overview-item">
+
+            <span class="overview-label">
+                Payment Status
+            </span>
+
+            {% if order.is_paid %}
+
+                <span class="order-badge badge-success">
+                    Paid
+                </span>
+
+            {% else %}
+
+                <span class="order-badge badge-pending">
+                    Awaiting Payment
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="order-overview-item">
+
+            <span class="overview-label">
+                Order Status
+            </span>
+
+            {% if order.status == "Delivered" %}
+
+                <span class="order-badge badge-success">
+                    Delivered
+                </span>
+
+            {% elif order.status == "Shipped" %}
+
+                <span class="order-badge badge-shipped">
+                    Shipped
+                </span>
+
+            {% elif order.status == "Cancelled" %}
+
+                <span class="order-badge badge-cancelled">
+                    Cancelled
+                </span>
+
+            {% else %}
+
+                <span class="order-badge badge-pending">
+                    {{ order.status }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
     </div>
+
+    <!-- Order information -->
+
+    <div class="order-information">
+
+        <!-- Customer details -->
+
+        <section class="order-panel">
+
+            <h2>Order Information</h2>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Customer
+                </span>
+
+                <span class="order-value">
+                    {{ order.full_name }}
+                </span>
+
+            </div>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Email
+                </span>
+
+                <span class="order-value">
+                    {{ order.email }}
+                </span>
+
+            </div>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Date Ordered
+                </span>
+
+                <span class="order-value">
+                    {{ order.created_at|date:"d F Y" }}
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Delivery details -->
+
+        <section class="order-panel">
+
+            <h2>Delivery Information</h2>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Status
+                </span>
+
+                <span class="order-value">
+                    {{ order.status }}
+                </span>
+
+            </div>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Courier
+                </span>
+
+                <span class="order-value">
+
+                    {% if order.courier %}
+                        {{ order.courier }}
+                    {% else %}
+                        Not available yet
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+            <div class="order-detail-row">
+
+                <span class="order-label">
+                    Tracking Number
+                </span>
+
+                <span class="order-value tracking-number">
+
+                    {% if order.tracking_number %}
+                        {{ order.tracking_number }}
+                    {% else %}
+                        Not available yet
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+            {% if order.status == "Cancelled" %}
+
+                <p class="tracking-notice">
+                    This order has been cancelled.
+                    Please contact client services
+                    if you require further assistance.
+                </p>
+
+            {% elif order.status == "Delivered" %}
+
+                <p class="tracking-notice">
+                    Your order is marked as delivered.
+                    Thank you for choosing DEIRA.
+                </p>
+
+            {% elif not order.tracking_number %}
+
+                <p class="tracking-notice">
+                    Tracking information will appear here
+                    once it becomes available.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <!-- Actions -->
+
+    <div class="order-actions">
+
+        <a
+            href="{% url 'download_invoice' order.id %}"
+            class="order-btn"
+        >
+            Download Invoice
+        </a>
+
+        <a
+            href="{% url 'tracking' %}"
+            class="order-btn order-btn-outline"
+        >
+            Track Another Order
+        </a>
+
+    </div>
+
+    <!-- Cancellation -->
+
+    {% if order.status != "Cancelled" and order.status != "Shipped" and order.status != "Delivered" %}
+
+        <div class="order-cancel">
+
+            <form
+                method="post"
+                action="{% url 'cancel_order' order.id %}"
+                onsubmit="return confirm('Are you sure you want to request cancellation of this order?');"
+            >
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="cancel-order-btn">
+
+                    Cancel Order
+
+                </button>
+
+            </form>
+
+        </div>
+
     {% endif %}
 
-    <div class="actions">
+    <p class="order-support">
 
-      <a href="{% url 'download_invoice' order.id %}" class="btn">
-        Download Invoice
-      </a>
+        Need assistance with your order?
 
-      <a href="{% url 'tracking' %}" class="btn btn-light">
-        Track Another Order
-      </a>
+        <a href="{% url 'contact' %}">
+            Contact Client Services
+        </a>.
 
-      {% if order.status != "Cancelled" and order.status != "Shipped" and order.status != "Delivered" %}
-        <form method="POST" action="{% url 'cancel_order' order.id %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger">
-            Cancel Order
-          </button>
-        </form>
-      {% endif %}
+    </p>
 
-    </div>
+</section>
 
-  </div>
-</div>
 {% endblock %}
