@@ -40,10 +40,10 @@ def get_payment_method_label(session, api_key=None):
             return "CARD"
 
         payment_intent = stripe.PaymentIntent.retrieve(
-            payment_intent_id,
-            expand=["latest_charge"],
-            api_key=api_key,
-        )
+    payment_intent_id,
+    expand=["latest_charge"],
+    api_key=api_key,
+).to_dict()
 
         latest_charge = payment_intent.get("latest_charge")
 
@@ -789,7 +789,7 @@ def stripe_webhook(request):
     if event_type not in supported_events:
         return HttpResponse(status=200)
 
-    session = event["data"]["object"]
+    session = event["data"]["object"].to_dict()
 
     if session.get("payment_status") != "paid":
 
