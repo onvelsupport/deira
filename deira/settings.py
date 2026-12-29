@@ -15,6 +15,12 @@ PAYPAL_CLIENT_SECRET = os.getenv("PAYPAL_CLIENT_SECRET")
 PAYPAL_MODE = os.getenv("PAYPAL_MODE", "live")
 
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://deira.onrender.com",
+    "https://deira.shop",
+    "https://www.deira.shop",
+]
+
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
@@ -126,3 +132,20 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "deira <orders@deira.shop>"
 SQUARE_ACCESS_TOKEN = os.environ.get("SQUARE_ACCESS_TOKEN")
 SQUARE_LOCATION_ID = os.environ.get("SQUARE_LOCATION_ID")
 SQUARE_ENVIRONMENT = os.environ.get("SQUARE_ENVIRONMENT", "production")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
