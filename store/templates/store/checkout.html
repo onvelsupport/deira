@@ -1,246 +1,749 @@
+
 {% extends 'store/base.html' %}
+
+{% block title %}Checkout | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-  .checkout-container {
-    max-width: 1200px;
-    margin: 40px auto;
-    padding: 0 40px 60px;
-    display: grid;
-    grid-template-columns: 1fr 420px;
-    gap: 60px;
-  }
-
-  .checkout-title {
-    font-size: 36px;
-    margin-bottom: 30px;
-    text-transform: uppercase;
-  }
-
-  .checkout-form p {
-    margin-bottom: 18px;
-  }
-
-
-  .checkout-form label {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-}
-
-.checkout-form input,
-.checkout-form select,
-.checkout-form textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    background: white;
-    font-family: 'Courier New', monospace;
-    font-size: 16px;
-    box-sizing: border-box;
-}
-
-  .summary-box {
-    background: white;
-    padding: 25px;
-    border: 1px solid #ddd;
-    height: fit-content;
-  }
-
-  .summary-box h2 {
-    font-size: 20px;
-    margin-top: 0;
-    text-transform: uppercase;
-  }
-
-  .summary-item {
-    margin-bottom: 16px;
-    font-size: 14px;
-    text-transform: uppercase;
-  }
-
-  .place-order-btn {
-    display: inline-block;
-    background: black;
-    color: white;
-    border: none;
-    padding: 14px 28px;
-    font-family: 'Courier New', monospace;
-    text-transform: uppercase;
-    cursor: pointer;
-    width: 100%;
-  }
-
-  .payment-modal {
-    display: none;
-    position: fixed;
-    z-index: 9999;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-  }
-
-.payment-content {
-    background: white;
-    width: 450px;
-    max-width: 92%;
-    margin: 150px auto;
-    padding: 40px 35px;
-    text-align: center;
-    position: relative;
-    border: 1px solid #ddd;
-    border-radius: 16px;
-}
-
-  .payment-content h2 {
-    margin-top: 0;
-    font-size: 20px;
-    text-transform: uppercase;
-  }
-
-  .close-modal {
-    position: absolute;
-    right: 15px;
-    top: 8px;
-    font-size: 28px;
-    cursor: pointer;
-  }
-
-  .paypal-btn {
-    background: #ffc439;
-    color: #111;
-}
-
-.payment-btn {
-    width: 100%;
-    padding: 18px;
-    margin-top: 20px;
-    border: none;
-    cursor: pointer;
-    font-family: 'Courier New', monospace;
-    text-transform: uppercase;
-    border-radius: 12px;
-}
-
-  .stripe-btn {
-    background: #635bff;
-    color: white;
-  }
-
-  .square-btn {
-    background: black;
-    color: white;
-  }
-
-  @media (max-width: 900px) {
-    .checkout-container {
-      grid-template-columns: 1fr;
-      padding: 0 20px 50px;
+    .deira-checkout {
+        max-width: 1300px;
+        margin: auto;
+        padding: 55px 5% 80px;
     }
-  }
+
+    .checkout-heading {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .checkout-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 400;
+        margin: 0 0 14px;
+    }
+
+    .checkout-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        font-size: 11px;
+        color: #77736c;
+    }
+
+    .checkout-steps .active {
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 5px;
+    }
+
+    .checkout-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+        gap: 65px;
+        align-items: start;
+    }
+
+    .checkout-section {
+        margin-bottom: 35px;
+    }
+
+    .checkout-section h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 27px;
+        font-weight: 400;
+        margin: 0 0 25px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #ded9d0;
+    }
+
+    /* Django form */
+
+    .checkout-form p {
+        margin: 0 0 20px;
+    }
+
+    .checkout-form label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 9px;
+        color: #191919;
+    }
+
+    .checkout-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    .checkout-form select,
+    .checkout-form textarea {
+        width: 100%;
+        background: #fff;
+        border: 1px solid #d8d2c7;
+        border-radius: 0;
+        padding: 15px 14px;
+        font-family: inherit;
+        font-size: 16px;
+        color: #191919;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .checkout-form input:focus,
+    .checkout-form select:focus,
+    .checkout-form textarea:focus {
+        border-color: #a58a50;
+        outline: 1px solid #a58a50;
+    }
+
+    .checkout-form textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .checkout-form .helptext {
+        display: block;
+        font-size: 11px;
+        color: #77736c;
+        line-height: 1.6;
+        margin-top: 6px;
+    }
+
+    .checkout-form .errorlist,
+    .checkout-error {
+        color: #a12d2d;
+        background: #fcf1ef;
+        padding: 14px 20px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* Payment methods */
+
+    .payment-fieldset {
+        padding: 0;
+        margin: 0;
+        border: none;
+        min-width: 0;
+    }
+
+    .payment-description {
+        font-size: 13px;
+        color: #77736c;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    .payment-option {
+        display: flex !important;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        border: 1px solid #ded9d0;
+        padding: 20px 16px;
+        margin-bottom: 10px !important;
+        cursor: pointer;
+        transition: border-color 0.2s,
+                    background 0.2s;
+    }
+
+    .payment-option:has(input:checked) {
+        border-color: #a58a50;
+        background: #f5f1e8;
+    }
+
+    .payment-option input[type="radio"] {
+        accent-color: #8b713c;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .payment-text {
+        flex: 1;
+    }
+
+    .payment-name {
+        font-size: 13px;
+        font-weight: 500;
+        display: block;
+    }
+
+    .payment-subtitle {
+        display: block;
+        font-size: 11px;
+        color: #77736c;
+        margin-top: 5px;
+    }
+
+    .payment-brand {
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .brand-stripe {
+        color: #635bff;
+    }
+
+    .brand-paypal {
+        color: #003087;
+    }
+
+    .brand-square {
+        color: #191919;
+    }
+
+    /* Checkout button */
+
+    .place-order-btn {
+        display: block;
+        width: 100%;
+        background: #191919;
+        color: #ffffff;
+        padding: 20px;
+        border: none;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .place-order-btn:hover {
+        background: #8b713c;
+    }
+
+    .place-order-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .checkout-notice {
+        text-align: center;
+        color: #77736c;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 15px;
+    }
+
+    /* Order summary */
+
+    .checkout-summary {
+        position: sticky;
+        top: 25px;
+        padding: 32px;
+        background: #f2efe9;
+    }
+
+    .checkout-summary h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+        font-weight: 400;
+        margin: 0 0 28px;
+    }
+
+    .checkout-product {
+        display: grid;
+        grid-template-columns: 65px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 15px;
+        border-bottom: 1px solid #ded9d0;
+        padding: 18px 0;
+    }
+
+    .checkout-product-image {
+        position: relative;
+        width: 65px;
+        height: 80px;
+        background: #e6e1d9;
+    }
+
+    .checkout-product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .checkout-product-qty {
+        position: absolute;
+        right: -5px;
+        top: -5px;
+        width: 20px;
+        height: 20px;
+        background: #191919;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+    .checkout-product-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+        margin: 0 0 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .checkout-product-meta {
+        font-size: 11px;
+        color: #77736c;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .checkout-product-price {
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .checkout-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 28px;
+        padding-top: 10px;
+    }
+
+    .checkout-total-label {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .checkout-total-value {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+    }
+
+    .checkout-edit-bag {
+        display: inline-block;
+        color: #77736c;
+        font-size: 12px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        margin-top: 25px;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 950px) {
+        .checkout-layout {
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+
+        .checkout-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .deira-checkout {
+            padding: 32px 18px 45px;
+        }
+
+        .checkout-heading {
+            margin-bottom: 35px;
+        }
+
+        .checkout-section h2 {
+            font-size: 24px;
+        }
+
+        .checkout-summary {
+            padding: 24px 18px;
+        }
+
+        .checkout-summary h2 {
+            font-size: 25px;
+        }
+
+        .payment-option {
+            padding: 17px 13px;
+            gap: 10px;
+        }
+
+        .payment-brand {
+            font-size: 13px;
+        }
+
+        .payment-name {
+            font-size: 12px;
+        }
+
+        .checkout-product {
+            gap: 12px;
+        }
+
+        .checkout-total-value {
+            font-size: 25px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="checkout-container">
-  <div>
-    <h1 class="checkout-title">Checkout</h1>
+
+<section class="deira-checkout">
+
+    <div class="checkout-heading">
+
+        <h1>Checkout</h1>
+
+        <div class="checkout-steps">
+
+            <a href="{% url 'cart' %}">Shopping Bag</a>
+
+            <span aria-hidden="true">›</span>
+
+            <span class="active" aria-current="step">
+                Checkout
+            </span>
+
+            <span aria-hidden="true">›</span>
+
+            <span>Confirmation</span>
+
+        </div>
+
+    </div>
 
     {% if error %}
-      <p style="color: red; text-transform: uppercase;">{{ error }}</p>
+        <p class="checkout-error" role="alert">
+            {{ error }}
+        </p>
     {% endif %}
 
-    <form method="post" class="checkout-form">
-      {% csrf_token %}
-      {{ form.as_p }}
+    <div class="checkout-layout">
 
-      <button type="button" class="place-order-btn" onclick="openPaymentModal()">
-        Place Order
-      </button>
-    </form>
-  </div>
+        <form method="post"
+              class="checkout-form"
+              id="deiraCheckoutForm">
 
-  <div class="summary-box">
-    <h2>Order Summary</h2>
+            {% csrf_token %}
 
-    {% for item in cart_items %}
-      <div class="summary-item">
-        {{ item.product.name }}{% if item.size %} - Size {{ item.size }}{% endif %} x {{ item.quantity }}<br>
-        £{{ item.item_total }}
-      </div>
-    {% endfor %}
+            <section class="checkout-section">
 
-    <hr>
-    <p><strong>Total: £{{ total }}</strong></p>
-  </div>
-</div>
+                <h2>Delivery Information</h2>
 
-<div id="paymentModal" class="payment-modal">
-  <div class="payment-content">
-    <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+                {{ form.as_p }}
 
-    <h2>Select Payment Method</h2>
+            </section>
 
-    <button type="button" class="payment-btn stripe-btn" onclick="submitPayment('stripe', 'a')">
-  Pay with Stripe A
-</button>
+            <section class="checkout-section">
 
-<button type="button" class="payment-btn stripe-btn" onclick="submitPayment('stripe', 'b')">
-  Pay with Stripe B
-</button>
+                <h2 id="paymentHeading">Payment Method</h2>
 
-<button type="button" class="payment-btn square-btn" onclick="submitPayment('square')">
-  Pay with Square
-</button>
+                <p class="payment-description">
+                    Select your preferred payment method.
+                    You will be redirected to complete your payment.
+                </p>
 
-<button type="button" class="payment-btn paypal-btn" onclick="submitPayment('paypal')">
-  Pay with PayPal
-</button>
+                <fieldset class="payment-fieldset"
+                          aria-labelledby="paymentHeading">
 
-  </div>
-</div>
+                    <!-- Stripe Account A -->
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_choice"
+                            value="stripe_a"
+                            required
+                        >
+
+                        <span class="payment-text">
+
+                            <span class="payment-name">
+                                Credit or Debit Card
+                            </span>
+
+                            <span class="payment-subtitle">
+                                Stripe — Payment Option A
+                            </span>
+
+                        </span>
+
+                        <span class="payment-brand brand-stripe">
+                            stripe
+                        </span>
+
+                    </label>
+
+                    <!-- Stripe Account B -->
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_choice"
+                            value="stripe_b"
+                            required
+                        >
+
+                        <span class="payment-text">
+
+                            <span class="payment-name">
+                                Alternative Card Payment
+                            </span>
+
+                            <span class="payment-subtitle">
+                                Stripe — Payment Option B
+                            </span>
+
+                        </span>
+
+                        <span class="payment-brand brand-stripe">
+                            stripe
+                        </span>
+
+                    </label>
+
+                    <!-- Square -->
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_choice"
+                            value="square"
+                            required
+                        >
+
+                        <span class="payment-text">
+
+                            <span class="payment-name">
+                                Pay with Square
+                            </span>
+
+                            <span class="payment-subtitle">
+                                Credit or debit card
+                            </span>
+
+                        </span>
+
+                        <span class="payment-brand brand-square">
+                            Square
+                        </span>
+
+                    </label>
+
+                    <!-- PayPal -->
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_choice"
+                            value="paypal"
+                            required
+                        >
+
+                        <span class="payment-text">
+
+                            <span class="payment-name">
+                                Pay with PayPal
+                            </span>
+
+                            <span class="payment-subtitle">
+                                Pay using your PayPal account
+                            </span>
+
+                        </span>
+
+                        <span class="payment-brand brand-paypal">
+                            PayPal
+                        </span>
+
+                    </label>
+
+                </fieldset>
+
+            </section>
+
+            <button
+                type="submit"
+                class="place-order-btn"
+                id="placeOrderButton"
+            >
+                Continue to Payment — £{{ total|floatformat:2 }}
+            </button>
+
+            <p class="checkout-notice">
+
+                By continuing, you agree to our
+                <a href="{% url 'terms' %}">Terms & Conditions</a>
+                and acknowledge our
+                <a href="{% url 'privacy' %}">Privacy Policy</a>.
+
+            </p>
+
+        </form>
+
+        <!-- Order summary -->
+
+        <aside class="checkout-summary">
+
+            <h2>Order Summary</h2>
+
+            {% for item in cart_items %}
+
+                <div class="checkout-product">
+
+                    <div class="checkout-product-image">
+
+                        {% if item.product.image %}
+
+                            <img
+                                src="{{ item.product.image.url }}"
+                                alt="{{ item.product.name }}"
+                            >
+
+                        {% endif %}
+
+                        <span class="checkout-product-qty">
+                            {{ item.quantity }}
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <h3 class="checkout-product-name">
+                            {{ item.product.name }}
+                        </h3>
+
+                        {% if item.size %}
+                            <p class="checkout-product-meta">
+                                Size: {{ item.size }}
+                            </p>
+                        {% endif %}
+
+                        <p class="checkout-product-meta">
+                            Quantity: {{ item.quantity }}
+                        </p>
+
+                    </div>
+
+                    <span class="checkout-product-price">
+                        £{{ item.item_total|floatformat:2 }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="checkout-total">
+
+                <span class="checkout-total-label">
+                    Total (GBP)
+                </span>
+
+                <span class="checkout-total-value">
+                    £{{ total|floatformat:2 }}
+                </span>
+
+            </div>
+
+            <a href="{% url 'cart' %}" class="checkout-edit-bag">
+                Edit Shopping Bag
+            </a>
+
+        </aside>
+
+    </div>
+
+</section>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-function openPaymentModal() {
-    document.getElementById("paymentModal").style.display = "block";
-}
+    const checkoutForm = document.getElementById(
+        "deiraCheckoutForm"
+    );
 
-function closePaymentModal() {
-    document.getElementById("paymentModal").style.display = "none";
-}
+    const orderButton = document.getElementById(
+        "placeOrderButton"
+    );
 
-function submitPayment(method, stripeAccount = "") {
-    const form = document.querySelector(".checkout-form");
+    const originalButtonText = orderButton.textContent;
 
-    document.querySelectorAll("input[name='payment_method'], input[name='stripe_account']").forEach(input => {
-        input.remove();
+    checkoutForm.addEventListener("submit", function(event) {
+
+        const selectedPayment = checkoutForm.querySelector(
+            'input[name="payment_choice"]:checked'
+        );
+
+        if (!selectedPayment) {
+            event.preventDefault();
+            alert("Please select a payment method.");
+            return;
+        }
+
+        const paymentMethods = {
+            stripe_a: {
+                method: "stripe",
+                account: "a"
+            },
+            stripe_b: {
+                method: "stripe",
+                account: "b"
+            },
+            square: {
+                method: "square",
+                account: ""
+            },
+            paypal: {
+                method: "paypal",
+                account: ""
+            }
+        };
+
+        const payment = paymentMethods[selectedPayment.value];
+
+        if (!payment) {
+            event.preventDefault();
+            return;
+        }
+
+        checkoutForm.querySelectorAll(
+            "input[name='payment_method'], " +
+            "input[name='stripe_account']"
+        ).forEach(input => input.remove());
+
+        const paymentInput = document.createElement("input");
+
+        paymentInput.type = "hidden";
+        paymentInput.name = "payment_method";
+        paymentInput.value = payment.method;
+
+        checkoutForm.appendChild(paymentInput);
+
+        if (payment.account) {
+
+            const stripeInput = document.createElement("input");
+
+            stripeInput.type = "hidden";
+            stripeInput.name = "stripe_account";
+            stripeInput.value = payment.account;
+
+            checkoutForm.appendChild(stripeInput);
+        }
+
+        orderButton.disabled = true;
+
+        orderButton.textContent = "Redirecting to Payment...";
+
     });
 
-    const paymentInput = document.createElement("input");
-    paymentInput.type = "hidden";
-    paymentInput.name = "payment_method";
-    paymentInput.value = method;
-    form.appendChild(paymentInput);
-
-    if (stripeAccount) {
-        const stripeInput = document.createElement("input");
-        stripeInput.type = "hidden";
-        stripeInput.name = "stripe_account";
-        stripeInput.value = stripeAccount;
-        form.appendChild(stripeInput);
-    }
-
-    form.submit();
-}
-
-window.onclick = function(event) {
-    const modal = document.getElementById("paymentModal");
-
-    if (event.target === modal) {
-        closePaymentModal();
-    }
-}
+    window.addEventListener("pageshow", function() {
+        orderButton.disabled = false;
+        orderButton.textContent = originalButtonText;
+    });
 </script>
 {% endblock %}

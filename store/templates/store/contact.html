@@ -1,106 +1,374 @@
+
 {% extends 'store/base.html' %}
 
-{% block title %}Contact Us | DEIRA{% endblock %}
+{% block title %}Client Services | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-  .page-title {
-    text-align: center;
-    font-family: 'Courier New', monospace;
-    font-size: 36px;
-    margin: 30px 0 60px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    line-height: 1.2;
-  }
-
-  .contact-container {
-    max-width: 900px;
-    margin: 0 auto 80px;
-    padding: 0 40px;
-    text-align: center;
-  }
-
-  .contact-container p {
-    font-family: 'Courier New', monospace;
-    font-size: 18px;
-    line-height: 1.9;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 25px;
-  }
-
-  .contact-container a {
-    color: black;
-    text-decoration: underline;
-    word-break: break-word;
-  }
-
-  .contact-section {
-    margin-top: 50px;
-  }
-
-  .contact-label {
-    font-weight: bold;
-    margin-bottom: 10px;
-  }
-
-  @media (max-width: 768px) {
-    .page-title {
-      font-size: 24px;
-      margin: 20px 0 40px;
-      letter-spacing: 1px;
-      padding: 0 16px;
+    .deira-contact {
+        max-width: 1150px;
+        margin: auto;
+        padding: 65px 5% 85px;
     }
 
-    .contact-container {
-      padding: 0 24px;
+    .contact-heading {
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto 55px;
     }
 
-    .contact-container p {
-      font-size: 16px;
-      line-height: 1.8;
+    .contact-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(36px, 5vw, 52px);
+        font-weight: 400;
+        margin: 0 0 20px;
     }
-  }
+
+    .contact-heading p {
+        font-size: 14px;
+        line-height: 1.9;
+        color: #77736c;
+        margin: 0;
+    }
+
+    .contact-divider {
+        width: 45px;
+        height: 1px;
+        background: #a58a50;
+        margin: 28px auto 0;
+    }
+
+    .contact-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 65px;
+    }
+
+    /* Main support information */
+
+    .contact-support {
+        background: #f2efe9;
+        padding: 40px;
+    }
+
+    .contact-support h2,
+    .contact-resources h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+        font-weight: 400;
+        margin: 0 0 20px;
+    }
+
+    .contact-support p {
+        font-size: 13px;
+        line-height: 1.9;
+        color: #77736c;
+        margin: 0 0 25px;
+    }
+
+    .contact-detail {
+        border-top: 1px solid #dcd6cb;
+        padding: 24px 0;
+    }
+
+    .contact-detail-label {
+        display: block;
+        color: #8b713c;
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .contact-detail-value {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #191919;
+        overflow-wrap: anywhere;
+    }
+
+    .contact-detail-value a {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .contact-email-btn {
+        display: block;
+        background: #191919;
+        color: white;
+        padding: 18px 20px;
+        margin-top: 10px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        transition: background 0.2s;
+    }
+
+    .contact-email-btn:hover {
+        background: #8b713c;
+    }
+
+    /* Customer service links */
+
+    .contact-resources {
+        padding-top: 8px;
+    }
+
+    .contact-resource {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        border-bottom: 1px solid #ded9d0;
+        padding: 25px 0;
+        text-decoration: none;
+        color: #191919;
+    }
+
+    .contact-resource h3 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 20px;
+        font-weight: 400;
+        margin: 0 0 8px;
+        transition: color 0.2s;
+    }
+
+    .contact-resource p {
+        font-size: 12px;
+        color: #77736c;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .contact-arrow {
+        font-size: 22px;
+        font-weight: 300;
+        color: #a58a50;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+    }
+
+    .contact-resource:hover h3 {
+        color: #8b713c;
+    }
+
+    .contact-resource:hover .contact-arrow {
+        transform: translateX(4px);
+    }
+
+    .contact-note {
+        margin-top: 45px;
+        padding-top: 25px;
+        border-top: 1px solid #ded9d0;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.8;
+        color: #77736c;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 850px) {
+        .contact-layout {
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .deira-contact {
+            padding: 40px 20px 50px;
+        }
+
+        .contact-heading {
+            margin-bottom: 35px;
+        }
+
+        .contact-heading p {
+            font-size: 13px;
+        }
+
+        .contact-support {
+            padding: 28px 22px;
+        }
+
+        .contact-support h2,
+        .contact-resources h2 {
+            font-size: 25px;
+        }
+
+        .contact-resource h3 {
+            font-size: 19px;
+        }
+
+        .contact-resource {
+            padding: 22px 0;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<h1 class="page-title">Contact Us</h1>
+<section class="deira-contact">
 
-<div class="contact-container">
+    <div class="contact-heading">
 
-  <p>
-    OUR CUSTOMER SUPPORT TEAM IS AVAILABLE TO ASSIST WITH
-    PRODUCT QUESTIONS, ORDER ENQUIRIES, SHIPPING UPDATES,
-    RETURNS, AND GENERAL SUPPORT.
-  </p>
+        <h1>Client Services</h1>
 
-  <div class="contact-section">
-    <p class="contact-label">EMAIL</p>
-    <p>
-      <a href="mailto:deira.shop@gmail.com">
-        DEIRA.SHOP@GMAIL.COM
-      </a>
-    </p>
-  </div>
+        <p>
+            Whether you are discovering your next fragrance,
+            selecting a timepiece or enquiring about an existing
+            order, our team is here to assist you.
+        </p>
 
-  <div class="contact-section">
-    <p class="contact-label">RESPONSE TIME</p>
-    <p>
-      WE AIM TO RESPOND TO ALL ENQUIRIES WITHIN 24–48 HOURS.
-    </p>
-  </div>
+        <div class="contact-divider"></div>
 
-  <div class="contact-section">
-    <p class="contact-label">CUSTOMER SUPPORT</p>
-    <p>
-      FOR QUESTIONS REGARDING ORDERS, SHIPPING,
-      RETURNS, OR PRODUCTS, PLEASE CONTACT US VIA EMAIL.
-    </p>
-  </div>
+    </div>
 
-</div>
+    <div class="contact-layout">
+
+        <!-- Contact information -->
+
+        <section class="contact-support">
+
+            <h2>Get in Touch</h2>
+
+            <p>
+                Contact our customer support team for assistance
+                with products, orders, delivery and returns.
+            </p>
+
+            <div class="contact-detail">
+
+                <span class="contact-detail-label">
+                    Email
+                </span>
+
+                <div class="contact-detail-value">
+
+                    <a href="mailto:deira.shop@gmail.com">
+                        deira.shop@gmail.com
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="contact-detail">
+
+                <span class="contact-detail-label">
+                    Response Time
+                </span>
+
+                <div class="contact-detail-value">
+                    We aim to respond within 24–48 hours.
+                </div>
+
+            </div>
+
+            <a
+                href="mailto:deira.shop@gmail.com?subject=DEIRA%20Client%20Services"
+                class="contact-email-btn"
+            >
+                Email Client Services
+            </a>
+
+        </section>
+
+        <!-- Useful links -->
+
+        <section class="contact-resources">
+
+            <h2>How Can We Help?</h2>
+
+            <a href="{% url 'tracking' %}"
+               class="contact-resource">
+
+                <div>
+
+                    <h3>Track Your Order</h3>
+
+                    <p>
+                        Check the progress of your purchase
+                        and delivery.
+                    </p>
+
+                </div>
+
+                <span class="contact-arrow"
+                      aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="{% url 'refund' %}"
+               class="contact-resource">
+
+                <div>
+
+                    <h3>Returns & Refunds</h3>
+
+                    <p>
+                        Find information about our returns
+                        and refund policy.
+                    </p>
+
+                </div>
+
+                <span class="contact-arrow"
+                      aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="{% url 'terms' %}"
+               class="contact-resource">
+
+                <div>
+
+                    <h3>Terms & Conditions</h3>
+
+                    <p>
+                        Read the terms applicable to
+                        your purchase.
+                    </p>
+
+                </div>
+
+                <span class="contact-arrow"
+                      aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="{% url 'privacy' %}"
+               class="contact-resource">
+
+                <div>
+
+                    <h3>Privacy Policy</h3>
+
+                    <p>
+                        Learn how we handle your
+                        personal information.
+                    </p>
+
+                </div>
+
+                <span class="contact-arrow"
+                      aria-hidden="true">→</span>
+
+            </a>
+
+        </section>
+
+    </div>
+
+    <div class="contact-note">
+        For order-related enquiries, please include your order
+        reference and the email address used during checkout.
+    </div>
+
+</section>
 
 {% endblock %}

@@ -1,304 +1,577 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEIRA</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+    <title>{% block title %}DEIRA{% endblock %}</title>
 
-    body {
-      margin: 0;
-      font-family: 'Courier New', monospace;
-      background: #f5f5f5;
-      color: #000;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
+    <style>
+        :root {
+            --ivory: #faf8f4;
+            --gold: #a58a50;
+            --black: #191919;
+            --muted: #77736c;
+            --border: #e5e0d7;
+        }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 40px;
-      gap: 20px;
-      position: relative;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .logo {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--ivory);
+            color: var(--black);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    .logo a {
-      display: inline-block;
-    }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
 
-    .logo img {
-      height: 50px;
-      width: auto;
-      display: block;
-    }
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
 
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      justify-content: flex-end;
-    }
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 5px;
+        }
 
-    .nav-right a,
-    .nav-right span,
-    .menu-toggle,
-    .cart-mobile {
-      text-decoration: none;
-      color: black;
-      font-size: 14px;
-      line-height: 1.4;
-      white-space: nowrap;
-      background: none;
-      border: none;
-      font-family: inherit;
-      cursor: pointer;
-      padding: 0;
-    }
+        /* Header */
 
-    .nav-right a:hover,
-    footer a:hover,
-    .menu-toggle:hover,
-    .cart-mobile:hover {
-      opacity: 0.7;
-    }
+        .site-header {
+            position: relative;
+            background: var(--ivory);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
 
-    .menu-toggle {
-      display: none;
-      font-size: 28px;
-      line-height: 1;
-    }
+        .header-inner {
+            max-width: 1600px;
+            margin: auto;
+            padding: 12px 5%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            min-height: 120px;
+        }
 
-    .cart-mobile {
-      display: none;
-      font-size: 14px;
-    }
+        .brand-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
 
-    .mobile-menu {
-      display: none;
-      position: absolute;
-      top: 78px;
-      left: 16px;
-      background: #f5f5f5;
-      border: 1px solid #d9d9d9;
-      min-width: 220px;
-      padding: 10px 0;
-      z-index: 1000;
-    }
+        .brand-logo img {
+            width: 135px;
+            height: 100px;
+            object-fit: contain;
+            display: block;
+        }
 
-    .mobile-menu.show {
-      display: block;
-    }
+        .nav-left,
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
 
-    .mobile-menu a {
-      display: block;
-      padding: 12px 18px;
-      text-decoration: none;
-      color: black;
-      font-size: 13px;
-      letter-spacing: 1px;
-    }
+        .nav-right {
+            justify-content: flex-end;
+        }
 
-    .mobile-menu a:hover {
-      background: #ececec;
-    }
+        .nav-left a,
+        .nav-right a {
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            position: relative;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
 
-    main {
-      flex: 1;
-      width: 100%;
-    }
+        .nav-left a:hover,
+        .nav-right a:hover {
+            color: var(--gold);
+        }
 
-    footer {
-      text-align: center;
-      padding: 30px 20px;
-      font-size: 12px;
-      line-height: 1.8;
-    }
+        /* Shopping bag */
 
-    footer a {
-      display: inline-block;
-      margin: 4px 10px;
-      text-decoration: none;
-      color: black;
-    }
+        .shopping-bag {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
 
-    footer p {
-      margin: 10px 0 0;
-    }
+        .bag-count {
+            background: var(--black);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
 
-    .page-title {
-      text-align: center;
-      font-family: 'Times New Roman', serif;
-      font-size: 44px;
-      margin: 30px 0 90px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
+        /* Mobile menu */
 
-    @media (max-width: 768px) {
-      header {
-        display: grid;
-        grid-template-columns: 40px 1fr auto;
-        align-items: center;
-        padding: 14px 16px;
-        gap: 10px;
-      }
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            align-items: flex-start;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px;
+        }
 
-      .menu-toggle {
-        display: inline-block;
-        justify-self: start;
-      }
+        .menu-toggle span {
+            display: block;
+            height: 1px;
+            width: 24px;
+            background: var(--black);
+        }
 
-      .logo {
-        justify-self: center;
-      }
+        .menu-toggle span:last-child {
+            width: 16px;
+        }
 
-      .logo img {
-        height: 52px;
-      }
+        .mobile-bag {
+            display: none;
+        }
 
-      .nav-right {
-        display: none;
-      }
+        .mobile-nav {
+            display: none;
+        }
 
-      .cart-mobile {
-        display: inline-block;
-        justify-self: end;
-        font-size: 13px;
-      }
+        /* Main content */
 
-      .page-title {
-        font-size: 30px;
-        margin: 20px 0 50px;
-      }
+        .site-content {
+            flex: 1;
+            width: 100%;
+        }
 
-      footer {
-        padding: 30px 16px;
-        font-size: 12px;
-      }
-    }
+        .page-title {
+            text-align: center;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(30px, 5vw, 48px);
+            font-weight: 400;
+            letter-spacing: -1px;
+            margin: 55px 20px 45px;
+        }
 
-    @media (max-width: 480px) {
-      header {
-        grid-template-columns: 36px 1fr auto;
-        padding: 12px 14px;
-      }
+        /* Footer */
 
-      .logo img {
-        height: 46px;
-      }
+        .site-footer {
+            background: #191919;
+            color: #f8f5ee;
+            padding: 65px 5% 0;
+        }
 
-      .menu-toggle {
-        font-size: 24px;
-      }
+        .footer-inner {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr;
+            gap: 60px;
+            max-width: 1440px;
+            margin: auto;
+            padding-bottom: 50px;
+        }
 
-      .cart-mobile {
-        font-size: 12px;
-      }
+        .footer-brand-name {
+            display: inline-block;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 32px;
+            font-weight: 400;
+            letter-spacing: 7px;
+            margin-bottom: 15px;
+            color: #c6ad78;
+        }
 
-      .mobile-menu {
-        top: 64px;
-        left: 14px;
-        min-width: 190px;
-      }
+        .footer-brand p {
+            font-size: 13px;
+            line-height: 1.9;
+            color: #b9b5ae;
+            max-width: 290px;
+            margin: 0;
+        }
 
-      .mobile-menu a {
-        font-size: 12px;
-      }
+        .footer-heading {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 2px;
+            margin: 8px 0 25px;
+            color: #c6ad78;
+        }
 
-      .page-title {
-        font-size: 24px;
-        margin: 16px 0 35px;
-      }
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
 
-      footer {
-        font-size: 12px;
-      }
+        .footer-links li {
+            margin-bottom: 16px;
+        }
 
-      footer a {
-        margin: 4px 8px;
-      }
-    }
-  </style>
+        .footer-links a {
+            color: #d0ccc4;
+            font-size: 13px;
+            transition: color 0.2s ease;
+        }
 
-  {% block extra_css %}{% endblock %}
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            max-width: 1440px;
+            margin: auto;
+            padding: 24px 0;
+            border-top: 1px solid #383531;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-bottom p {
+            margin: 0;
+            color: #b9b5ae;
+            font-size: 11px;
+        }
+
+        .footer-currency {
+            color: #b9b5ae;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        /* Tablet */
+
+        @media (max-width: 1024px) {
+            .nav-left,
+            .nav-right {
+                gap: 18px;
+            }
+
+            .footer-inner {
+                gap: 30px;
+            }
+        }
+
+        /* Mobile */
+
+        @media (max-width: 768px) {
+            .header-inner {
+                grid-template-columns: 1fr auto 1fr;
+                padding: 4px 16px;
+                min-height: 90px;
+            }
+
+            .brand-logo img {
+                width: 105px;
+                height: 85px;
+            }
+
+            .nav-left,
+            .nav-right {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .mobile-bag {
+                display: flex;
+                justify-self: end;
+                align-items: center;
+                gap: 6px;
+                font-size: 11px;
+                letter-spacing: 0.5px;
+            }
+
+            .mobile-nav:not([hidden]) {
+                display: block;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--ivory);
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+                padding: 10px 24px 24px;
+                box-shadow: 0 15px 25px rgba(0,0,0,0.05);
+                max-height: 75vh;
+                overflow-y: auto;
+            }
+
+            .mobile-nav a {
+                display: block;
+                padding: 18px 0;
+                border-bottom: 1px solid var(--border);
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+            }
+
+            .mobile-nav a:last-child {
+                border-bottom: none;
+            }
+
+            .site-footer {
+                padding: 40px 24px 0;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 32px 24px;
+                padding-bottom: 30px;
+            }
+
+            .footer-brand {
+                grid-column: 1 / -1;
+            }
+
+            .footer-brand-name {
+                font-size: 28px;
+            }
+
+            .footer-heading {
+                font-size: 10px;
+                margin-bottom: 20px;
+            }
+
+            .footer-links a {
+                font-size: 12px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
 
-<header>
-  <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <header class="site-header">
 
-  <div class="logo">
-    <a href="{% url 'home' %}">
-      <img src="{% static 'store/images/DEI.png' %}" alt="DEI Logo">
-    </a>
-  </div>
+        <div class="header-inner">
 
-  <a href="{% url 'cart' %}" class="cart-mobile">CART ({{ cart_count }})</a>
+            <nav class="nav-left" aria-label="Main navigation">
+                <a href="{% url 'home' %}">Collection</a>
+                <a href="{% url 'contact' %}">Contact</a>
+            </nav>
 
-  <div class="nav-right">
-    <a href="{% url 'tracking' %}">TRACK ORDER</a>
-    <a href="{% url 'home' %}">SHOP</a>
-    <a href="{% url 'terms' %}">TERMS & CONDITIONS</a>
-    <a href="{% url 'contact' %}">CONTACT</a>
-    <a href="{% url 'cart' %}">CART ({{ cart_count }})</a>
-  </div>
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false"
+                aria-controls="mobileMenu"
+            >
+                <span></span>
+                <span></span>
+            </button>
 
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="{% url 'home' %}">SHOP</a>
-    <a href="{% url 'terms' %}">TERMS & CONDITIONS</a>
-    <a href="{% url 'contact' %}">CONTACT</a>
-    <a href="{% url 'cart' %}">CART ({{ cart_count }})</a>
-    <a href="{% url 'tracking' %}">TRACK ORDER</a>
-    <a href="{% url 'refund' %}">REFUND POLICY</a>
-    <a href="{% url 'privacy' %}">PRIVACY POLICY</a>
-  </div>
-</header>
+            <a class="brand-logo" href="{% url 'home' %}">
+                <img
+                    src="{% static 'store/images/DEI.png' %}"
+                    alt="DEIRA"
+                >
+            </a>
 
-<main>
-  {% block content %}{% endblock %}
-</main>
+            <nav class="nav-right" aria-label="Shopping navigation">
 
-<footer>
-  <a href="{% url 'tracking' %}">TRACK ORDER</a>
-  <a href="{% url 'refund' %}">REFUND POLICY</a>
-  <a href="{% url 'privacy' %}">PRIVACY POLICY</a>
-  <a href="{% url 'terms' %}">TERMS OF SERVICE</a>
-  <a href="{% url 'contact' %}">CONTACT INFORMATION</a>
-  <p>© 2026, DEI</p>
-</footer>
+                <a href="{% url 'tracking' %}">
+                    Track Order
+                </a>
 
-<script>
-  function toggleMenu() {
-    document.getElementById('mobileMenu').classList.toggle('show');
-  }
+                <a href="{% url 'cart' %}" class="shopping-bag">
+                    Bag
+                    <span class="bag-count">
+                        {{ cart_count|default:0 }}
+                    </span>
+                </a>
 
-  document.addEventListener('click', function(event) {
-    const menu = document.getElementById('mobileMenu');
-    const button = document.querySelector('.menu-toggle');
+            </nav>
 
-    if (!menu.contains(event.target) && !button.contains(event.target)) {
-      menu.classList.remove('show');
-    }
-  });
-</script>
+            <a href="{% url 'cart' %}" class="mobile-bag">
+                BAG
+                <span class="bag-count">
+                    {{ cart_count|default:0 }}
+                </span>
+            </a>
 
+        </div>
 
-{% block extra_js %}{% endblock %}
+        <nav class="mobile-nav" id="mobileMenu" 
+             aria-label="Mobile navigation" hidden>
+
+            <a href="{% url 'home' %}">The Collection</a>
+            <a href="{% url 'tracking' %}">Track Order</a>
+            <a href="{% url 'cart' %}">Shopping Bag</a>
+            <a href="{% url 'contact' %}">Contact</a>
+            <a href="{% url 'refund' %}">Returns & Refunds</a>
+            <a href="{% url 'privacy' %}">Privacy Policy</a>
+            <a href="{% url 'terms' %}">Terms & Conditions</a>
+
+        </nav>
+
+    </header>
+
+    <main class="site-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+
+        <div class="footer-inner">
+
+            <div class="footer-brand">
+
+                <a href="{% url 'home' %}" class="footer-brand-name">
+                    DEIRA
+                </a>
+
+                <p>
+                    Distinctive fragrances. Timeless timepieces.
+                    Discover a collection defined by elegance
+                    and individuality.
+                </p>
+
+            </div>
+
+            <div>
+
+                <h2 class="footer-heading">
+                    Client Services
+                </h2>
+
+                <ul class="footer-links">
+                    <li>
+                        <a href="{% url 'contact' %}">Contact Us</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'tracking' %}">Track Your Order</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'refund' %}">Returns & Refunds</a>
+                    </li>
+                </ul>
+
+            </div>
+
+            <div>
+
+                <h2 class="footer-heading">
+                    Information
+                </h2>
+
+                <ul class="footer-links">
+                    <li>
+                        <a href="{% url 'home' %}">Shop Collection</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'privacy' %}">Privacy Policy</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'terms' %}">Terms & Conditions</a>
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; {% now "Y" %} DEIRA. All rights reserved.
+            </p>
+
+            <span class="footer-currency">
+                GBP £
+            </span>
+
+        </div>
+
+    </footer>
+
+    <script>
+        const menu = document.getElementById('mobileMenu');
+        const button = document.getElementById('menuToggle');
+
+        function setMenu(open) {
+            menu.hidden = !open;
+
+            button.setAttribute(
+                'aria-expanded',
+                String(open)
+            );
+
+            button.setAttribute(
+                'aria-label',
+                open ? 'Close menu' : 'Open menu'
+            );
+        }
+
+        button.addEventListener('click', function () {
+            setMenu(menu.hidden);
+        });
+
+        document.addEventListener('click', function (event) {
+            if (
+                !menu.hidden &&
+                !menu.contains(event.target) &&
+                !button.contains(event.target)
+            ) {
+                setMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !menu.hidden) {
+                setMenu(false);
+                button.focus();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                setMenu(false);
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
 </body>
 </html>

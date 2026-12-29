@@ -1,13 +1,194 @@
+
 {% extends 'store/base.html' %}
 
+{% block title %}Order Confirmed | DEIRA{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-page {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 80px 24px 100px;
+        text-align: center;
+    }
+
+    .confirmation-icon {
+        width: 76px;
+        height: 76px;
+        border: 1px solid #a58a50;
+        border-radius: 50%;
+        margin: 0 auto 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a58a50;
+        font-size: 32px;
+    }
+
+    .confirmation-page h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 400;
+        line-height: 1.25;
+        color: #191919;
+        margin: 0 0 20px;
+    }
+
+    .confirmation-message {
+        color: #77736c;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+
+    .confirmation-details {
+        margin: 35px auto;
+        padding: 26px 24px;
+        background: #f2efe9;
+        max-width: 460px;
+    }
+
+    .confirmation-details h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        font-size: 22px;
+        margin: 0 0 12px;
+    }
+
+    .confirmation-details p {
+        font-size: 13px;
+        line-height: 1.8;
+        color: #77736c;
+        margin: 0;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        max-width: 340px;
+        margin: 30px auto;
+    }
+
+    .confirmation-btn {
+        display: block;
+        width: 100%;
+        padding: 18px 24px;
+        background: #191919;
+        color: #fff;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+    .confirmation-btn:hover {
+        background: #8b713c;
+    }
+
+    .confirmation-btn-secondary {
+        background: transparent;
+        color: #191919;
+        border: 1px solid #d8d2c7;
+    }
+
+    .confirmation-btn-secondary:hover {
+        background: #f2efe9;
+    }
+
+    .confirmation-support {
+        margin-top: 35px;
+        font-size: 12px;
+        color: #77736c;
+        line-height: 1.8;
+    }
+
+    .confirmation-support a {
+        color: #191919;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+        .confirmation-page {
+            padding: 50px 20px 65px;
+        }
+
+        .confirmation-icon {
+            width: 64px;
+            height: 64px;
+            font-size: 27px;
+            margin-bottom: 25px;
+        }
+
+        .confirmation-details {
+            padding: 24px 18px;
+            margin: 28px auto;
+        }
+
+        .confirmation-message {
+            font-size: 13px;
+        }
+
+        .confirmation-actions {
+            max-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div style="max-width: 800px; margin: 80px auto; text-align: center; padding: 0 20px 60px;">
-  <h1 style="font-size: 36px; text-transform: uppercase;">Order Successful</h1>
-  <p style="font-size: 14px; text-transform: uppercase;">
-    Thank you for your order. Your checkout has been completed successfully.
-  </p>
-  <a href="{% url 'home' %}" style="display:inline-block; margin-top:20px; padding:14px 28px; background:black; color:white; text-decoration:none; text-transform:uppercase;">
-    Back to Shop
-  </a>
-</div>
+
+<section class="confirmation-page">
+
+    <div class="confirmation-icon" aria-hidden="true">
+        ✓
+    </div>
+
+    <h1>Thank You for Your Order</h1>
+
+    <p class="confirmation-message">
+        Your order has been successfully placed.
+        Thank you for choosing DEIRA.
+    </p>
+
+    <div class="confirmation-details">
+
+        <h2>What's Next?</h2>
+
+        <p>
+            You can visit our order tracking page to
+            check the progress of your purchase.
+        </p>
+
+    </div>
+
+    <div class="confirmation-actions">
+
+        <a
+            href="{% url 'tracking' %}"
+            class="confirmation-btn"
+        >
+            Track Your Order
+        </a>
+
+        <a
+            href="{% url 'home' %}"
+            class="confirmation-btn confirmation-btn-secondary"
+        >
+            Continue Shopping
+        </a>
+
+    </div>
+
+    <p class="confirmation-support">
+        Need assistance?
+        <a href="{% url 'contact' %}">Contact Client Services</a>
+    </p>
+
+</section>
+
 {% endblock %}

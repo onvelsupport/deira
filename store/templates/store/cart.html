@@ -1,324 +1,466 @@
+
 {% extends 'store/base.html' %}
+
+{% block title %}Shopping Bag | DEIRA{% endblock %}
 
 {% block extra_css %}
 <style>
-  .cart-page {
-    max-width: 1400px;
-    margin: 30px auto 0;
-    padding: 0 24px 60px;
-    display: grid;
-    grid-template-columns: 1.9fr 0.95fr;
-    gap: 34px;
-    align-items: start;
-  }
-
-  .cart-left {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .cart-card,
-  .summary-card {
-    background: #f8f8f8;
-    border-radius: 24px;
-    padding: 24px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  }
-
-  .cart-card {
-    display: grid;
-    grid-template-columns: 170px 1fr auto;
-    gap: 24px;
-    align-items: center;
-  }
-
-  .cart-image img {
-    width: 100%;
-    max-width: 170px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 14px;
-    display: block;
-    background: #ddd;
-  }
-
-  .cart-info {
-    min-width: 0;
-  }
-
-  .cart-name {
-    margin: 0 0 14px;
-    font-family: 'Courier New', monospace;
-    font-size: 18px;
-    text-transform: uppercase;
-    line-height: 1.35;
-    letter-spacing: 0.5px;
-  }
-
-  .cart-meta {
-    margin: 0 0 10px;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    text-transform: uppercase;
-    color: #444;
-    line-height: 1.6;
-  }
-
-  .cart-price {
-    margin: 0;
-    font-family: 'Courier New', monospace;
-    font-size: 18px;
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-
-  .cart-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 22px;
-  }
-
-  .remove-link {
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    color: #000;
-    text-decoration: underline;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .cart-quantity {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    font-family: 'Courier New', monospace;
-    font-size: 22px;
-  }
-
-  .cart-quantity a {
-    color: #000;
-    text-decoration: none;
-    font-size: 32px;
-    line-height: 1;
-    display: inline-block;
-  }
-
-  .cart-quantity .minus {
-    color: #bfbfbf;
-  }
-
-  .summary-title {
-    margin: 0 0 28px;
-    font-family: 'Courier New', monospace;
-    font-size: 20px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
-    font-family: 'Courier New', monospace;
-    font-size: 15px;
-    text-transform: uppercase;
-  }
-
-  .summary-total {
-    margin-top: 10px;
-    padding-top: 14px;
-    border-top: 1px solid #d9d9d9;
-    font-weight: bold;
-    font-size: 17px;
-  }
-
-  .checkout-btn {
-    display: block;
-    width: 100%;
-    margin-top: 34px;
-    background: #000;
-    color: #fff;
-    text-decoration: none;
-    text-align: center;
-    padding: 16px 20px;
-    border-radius: 14px;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
-  .empty-cart {
-    text-align: center;
-    padding: 90px 20px;
-    font-family: 'Courier New', monospace;
-    font-size: 14px;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 980px) {
-    .cart-page {
-      grid-template-columns: 1fr;
-      gap: 22px;
+    .deira-cart {
+        max-width: 1350px;
+        margin: auto;
+        padding: 55px 5% 80px;
     }
 
-    .summary-card {
-      order: 2;
+    .cart-heading {
+        text-align: center;
+        margin-bottom: 50px;
     }
 
-    .cart-left {
-      order: 1;
-    }
-  }
-
-  @media (max-width: 700px) {
-    .cart-page {
-      padding: 0 14px 36px;
-      gap: 16px;
+    .cart-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 400;
+        margin: 0 0 12px;
     }
 
-    .cart-card,
-    .summary-card {
-      border-radius: 18px;
-      padding: 16px;
+    .cart-heading p {
+        color: #77736c;
+        font-size: 13px;
+        margin: 0;
     }
 
-    .cart-card {
-      grid-template-columns: 92px 1fr;
-      gap: 14px;
-      align-items: start;
+    .bag-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+        align-items: start;
+        gap: 50px;
     }
 
-    .cart-image img {
-      max-width: 92px;
-      width: 92px;
-      height: 92px;
-      border-radius: 10px;
+    /* Product list */
+
+    .bag-list-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #ded9d0;
+        padding-bottom: 16px;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
     }
 
-    .cart-info {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
+    .bag-item {
+        display: grid;
+        grid-template-columns: 135px minmax(0, 1fr) auto;
+        gap: 26px;
+        padding: 28px 0;
+        border-bottom: 1px solid #ded9d0;
+        align-items: start;
     }
 
-    .cart-name {
-      font-size: 13px;
-      margin: 0 0 6px;
-      line-height: 1.35;
+    .bag-image {
+        background: #efede8;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
     }
 
-    .cart-meta {
-      font-size: 11px;
-      margin: 0 0 6px;
+    .bag-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
-    .cart-price {
-      font-size: 13px;
-      margin-bottom: 10px;
+    .bag-info {
+        padding-top: 5px;
+        min-width: 0;
     }
 
-    .cart-actions {
-      grid-column: 1 / -1;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-top: 6px;
+    .bag-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 23px;
+        font-weight: 400;
+        line-height: 1.35;
+        margin: 0 0 12px;
+        overflow-wrap: anywhere;
     }
 
-    .remove-link {
-      font-size: 11px;
+    .bag-meta {
+        color: #77736c;
+        font-size: 12px;
+        margin-bottom: 10px;
     }
 
-    .cart-quantity {
-      gap: 14px;
-      font-size: 16px;
+    .bag-price {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
     }
 
-    .cart-quantity a {
-      font-size: 24px;
+    /* Quantity selector */
+
+    .bag-quantity {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 22px;
+        border: 1px solid #d8d2c7;
     }
 
-    .summary-title {
-      font-size: 16px;
-      margin-bottom: 18px;
+    .bag-quantity a,
+    .bag-quantity span {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        text-decoration: none;
+        color: #191919;
     }
 
-    .summary-row {
-      font-size: 12px;
-      margin-bottom: 14px;
+    .bag-quantity a {
+        font-size: 19px;
+        transition: background 0.2s ease;
     }
 
-    .summary-total {
-      font-size: 14px;
-      padding-top: 12px;
+    .bag-quantity a:hover {
+        background: #eae5dc;
     }
 
-    .checkout-btn {
-      margin-top: 18px;
-      padding: 14px 18px;
-      font-size: 13px;
-      border-radius: 12px;
+    .bag-actions {
+        padding-top: 7px;
+        text-align: right;
     }
-  }
+
+    .bag-remove {
+        font-size: 11px;
+        color: #77736c;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .bag-remove:hover {
+        color: #191919;
+    }
+
+    .bag-continue {
+        display: inline-block;
+        font-size: 12px;
+        margin-top: 28px;
+        text-decoration: underline;
+        text-underline-offset: 5px;
+    }
+
+    /* Order summary */
+
+    .bag-summary {
+        background: #f2efe9;
+        padding: 35px;
+        position: sticky;
+        top: 25px;
+    }
+
+    .bag-summary h2 {
+        margin: 0 0 30px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+        font-weight: 400;
+    }
+
+    .bag-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .bag-summary-total {
+        padding-top: 23px;
+        margin-top: 25px;
+        border-top: 1px solid #d8d2c7;
+    }
+
+    .bag-summary-total span:first-child {
+        font-weight: 500;
+    }
+
+    .bag-summary-total span:last-child {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 25px;
+    }
+
+    .bag-checkout {
+        display: block;
+        text-align: center;
+        padding: 19px 20px;
+        margin-top: 30px;
+        background: #191919;
+        color: #ffffff;
+        font-size: 11px;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        transition: background 0.25s;
+    }
+
+    .bag-checkout:hover {
+        background: #8b713c;
+        color: white;
+    }
+
+    /* Empty shopping bag */
+
+    .bag-empty {
+        text-align: center;
+        min-height: 380px;
+        padding: 70px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bag-empty h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        font-size: 30px;
+        margin: 0 0 14px;
+    }
+
+    .bag-empty p {
+        color: #77736c;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .bag-empty .bag-checkout {
+        min-width: 240px;
+    }
+
+    /* Tablet */
+
+    @media (max-width: 1000px) {
+        .bag-layout {
+            grid-template-columns: 1fr;
+            gap: 35px;
+        }
+
+        .bag-summary {
+            position: static;
+        }
+    }
+
+    /* Mobile */
+
+    @media (max-width: 600px) {
+        .deira-cart {
+            padding: 32px 18px 45px;
+        }
+
+        .cart-heading {
+            margin-bottom: 32px;
+        }
+
+        .bag-item {
+            grid-template-columns: 100px minmax(0, 1fr);
+            gap: 16px;
+            padding: 22px 0;
+        }
+
+        .bag-info {
+            padding-top: 0;
+        }
+
+        .bag-name {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .bag-price {
+            font-size: 13px;
+        }
+
+        .bag-quantity {
+            margin-top: 15px;
+        }
+
+        .bag-quantity a,
+        .bag-quantity span {
+            width: 34px;
+            height: 36px;
+        }
+
+        .bag-actions {
+            grid-column: 2;
+            text-align: left;
+            padding-top: 0;
+        }
+
+        .bag-summary {
+            padding: 26px 22px;
+        }
+
+        .bag-summary h2 {
+            font-size: 25px;
+        }
+
+        .bag-summary-total span:last-child {
+            font-size: 23px;
+        }
+
+        .bag-checkout {
+            padding: 18px;
+        }
+
+        .bag-empty {
+            padding: 40px 12px;
+            min-height: 280px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-{% if cart_items %}
-  <div class="cart-page">
-    <div class="cart-left">
-      {% for item in cart_items %}
-        <div class="cart-card">
-          <div class="cart-image">
-            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
-          </div>
 
-          <div class="cart-info">
-            <p class="cart-name">{{ item.product.name }}</p>
+<section class="deira-cart">
 
-            {% if item.size %}
-              <p class="cart-meta">Size: {{ item.size }}</p>
-            {% endif %}
+    <div class="cart-heading">
+        <h1>Shopping Bag</h1>
 
-            <p class="cart-price">£{{ item.product.price }}</p>
-          </div>
+        <p>
+            {{ cart_count|default:0 }}
+            item{{ cart_count|pluralize }} in your bag
+        </p>
+    </div>
 
-          <div class="cart-actions">
-            <a href="{% url 'remove_from_cart' item.cart_key %}" class="remove-link">Remove</a>
+    {% if cart_items %}
 
-            <div class="cart-quantity">
-              <a href="{% url 'update_cart_quantity' item.cart_key 'decrease' %}" class="minus">−</a>
-              <span>{{ item.quantity }}</span>
-              <a href="{% url 'update_cart_quantity' item.cart_key 'increase' %}">+</a>
+        <div class="bag-layout">
+
+            <div class="bag-products">
+
+                <div class="bag-list-heading">
+                    <span>Your Selection</span>
+                    <span>Quantity</span>
+                </div>
+
+                {% for item in cart_items %}
+
+                    <article class="bag-item">
+
+                        <div class="bag-image">
+                            <a href="{% url 'product_detail' item.product.slug %}">
+
+                                {% if item.product.image %}
+                                    <img
+                                        src="{{ item.product.image.url }}"
+                                        alt="{{ item.product.name }}"
+                                    >
+                                {% endif %}
+
+                            </a>
+                        </div>
+
+                        <div class="bag-info">
+
+                            <h2 class="bag-name">
+                                <a href="{% url 'product_detail' item.product.slug %}">
+                                    {{ item.product.name }}
+                                </a>
+                            </h2>
+
+                            {% if item.size %}
+                                <p class="bag-meta">
+                                    Size: {{ item.size }}
+                                </p>
+                            {% endif %}
+
+                            <p class="bag-price">
+                                £{{ item.product.price|floatformat:2 }}
+                            </p>
+
+                            <div class="bag-quantity">
+
+                                <a
+                                    href="{% url 'update_cart_quantity' item.cart_key 'decrease' %}"
+                                    aria-label="Decrease quantity of {{ item.product.name }}"
+                                >−</a>
+
+                                <span>{{ item.quantity }}</span>
+
+                                <a
+                                    href="{% url 'update_cart_quantity' item.cart_key 'increase' %}"
+                                    aria-label="Increase quantity of {{ item.product.name }}"
+                                >+</a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="bag-actions">
+
+                            <a
+                                href="{% url 'remove_from_cart' item.cart_key %}"
+                                class="bag-remove"
+                            >
+                                Remove
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+                <a href="{% url 'home' %}" class="bag-continue">
+                    ← Continue Shopping
+                </a>
+
             </div>
-          </div>
+
+            <aside class="bag-summary">
+
+                <h2>Order Summary</h2>
+
+                <div class="bag-summary-row">
+                    <span>Items</span>
+                    <span>{{ cart_count }}</span>
+                </div>
+
+                <div class="bag-summary-row bag-summary-total">
+                    <span>Order Total</span>
+                    <span>£{{ total|floatformat:2 }}</span>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="bag-checkout">
+                    Proceed to Checkout
+                </a>
+
+            </aside>
+
         </div>
-      {% endfor %}
-    </div>
 
-    <div class="summary-card">
-      <h2 class="summary-title">Order Summary</h2>
+    {% else %}
 
-      <div class="summary-row">
-        <span>Items</span>
-        <span>{{ cart_count }}</span>
-      </div>
+        <div class="bag-empty">
 
-      <div class="summary-row summary-total">
-        <span>Total</span>
-        <span>£{{ total }}</span>
-      </div>
+            <h2>Your bag is empty</h2>
 
-      <a href="{% url 'checkout' %}" class="checkout-btn">Checkout</a>
-    </div>
-  </div>
-{% else %}
-  <p class="empty-cart">Your cart is empty.</p>
-{% endif %}
+            <p>
+                Explore our collection of fragrances
+                and timepieces.
+            </p>
+
+            <a href="{% url 'home' %}" class="bag-checkout">
+                Explore Collection
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
 {% endblock %}

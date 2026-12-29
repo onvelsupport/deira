@@ -1,99 +1,322 @@
+
 {% extends 'store/base.html' %}
 {% load static %}
 
 {% block extra_css %}
 <style>
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 40px;
-  padding: 40px;
+:root {
+    --deira-gold: #a58a50;
+    --deira-black: #191919;
+    --deira-ivory: #faf8f4;
+    --deira-muted: #77736c;
 }
 
-.product {
-  text-align: center;
+.deira-collection {
+    background: var(--deira-ivory);
+    color: var(--deira-black);
+    padding-bottom: 65px;
 }
 
-.product img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  background: #ddd;
-  display: block;
+/* Collection introduction */
+
+.deira-intro {
+    text-align: center;
+    padding: 65px 20px 45px;
 }
 
-.product p {
-  margin: 10px 0 5px;
-  font-size: 14px;
+.deira-intro h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 400;
+    letter-spacing: -1.5px;
+    margin: 0 0 18px;
 }
 
-.price {
-  font-size: 14px;
+.deira-intro p {
+    color: var(--deira-muted);
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 480px;
+    margin: auto;
 }
 
-.sold-out {
-  opacity: 0.5;
+.deira-divider {
+    width: 45px;
+    height: 1px;
+    background: var(--deira-gold);
+    margin: 28px auto 0;
 }
 
-.shop-all {
-  text-align: center;
-  margin: 40px 0;
+/* Collection toolbar */
+
+.deira-toolbar {
+    max-width: 1440px;
+    margin: auto;
+    padding: 18px 0;
+    border-bottom: 1px solid #e3dfd7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.shop-all button {
-  padding: 15px 30px;
-  background: black;
-  color: white;
-  border: none;
-  cursor: pointer;
+.deira-toolbar h2 {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0;
 }
+
+.deira-toolbar span {
+    font-size: 12px;
+    color: var(--deira-muted);
+}
+
+.deira-wrapper {
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 5%;
+}
+
+/* Product grid */
+
+.deira-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 24px;
+    padding-top: 28px;
+}
+
+.deira-product a {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.deira-image {
+    position: relative;
+    overflow: hidden;
+    background: #efede8;
+    aspect-ratio: 4 / 5;
+}
+
+.deira-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.7s ease;
+}
+
+.deira-product:hover img {
+    transform: scale(1.045);
+}
+
+.deira-status {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 8px 13px;
+    color: #fff;
+    background: var(--deira-black);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.deira-view {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 15px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: 0.3s ease;
+}
+
+.deira-product:hover .deira-view,
+.deira-product:focus-within .deira-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Product information */
+
+.deira-info {
+    padding: 18px 0 8px;
+}
+
+.deira-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.4;
+    margin: 0 0 9px;
+}
+
+.deira-price {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: #5c574f;
+    margin: 0;
+}
+
+.deira-unavailable .deira-image img {
+    opacity: 0.65;
+}
+
+.deira-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 65px 20px;
+    color: var(--deira-muted);
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .deira-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
 
 @media (max-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    padding: 20px 16px;
-  }
+    .deira-intro {
+        padding: 42px 20px 28px;
+    }
 
-  .product p,
-  .price {
-    font-size: 12px;
-  }
+    .deira-intro p {
+        font-size: 13px;
+    }
 
-  .shop-all {
-    margin: 30px 0;
-  }
+    .deira-wrapper {
+        padding: 0 16px;
+    }
 
-  .shop-all button {
-    width: 80%;
-    max-width: 260px;
-  }
+    .deira-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 14px;
+        padding-top: 18px;
+    }
+
+    .deira-name {
+        font-size: 16px;
+    }
+
+    .deira-price {
+        font-size: 12px;
+    }
+
+    .deira-status {
+        top: 8px;
+        left: 8px;
+        padding: 6px 9px;
+        font-size: 8px;
+    }
+
+    .deira-view {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .deira-product img,
+    .deira-view {
+        transition: none;
+    }
 }
 </style>
 {% endblock %}
 
 {% block content %}
 
-<section class="grid">
-  {% for product in products %}
-    <div class="product {% if product.sold_out %}sold-out{% endif %}">
-      <a href="{% url 'product_detail' product.slug %}" style="text-decoration: none; color: inherit;">
-        <img src="{{ product.image.url }}" alt="{{ product.name }}">
-        <p>{{ product.name|upper }}</p>
-        <p class="price">
-          £{{ product.price }}
-          {% if product.sold_out %}— SOLD OUT{% endif %}
-        </p>
-      </a>
-    </div>
-  {% empty %}
-    <p>No products available yet.</p>
-  {% endfor %}
-</section>
+<main class="deira-collection">
 
-<div class="shop-all">
-  <button>SHOP ALL</button>
-</div>
+    <section class="deira-intro">
+        <h1>The Collection</h1>
+
+        <p>
+            Discover distinctive fragrances and timeless
+            timepieces, curated for every occasion.
+        </p>
+
+        <div class="deira-divider"></div>
+    </section>
+
+    <div class="deira-wrapper">
+
+        <div class="deira-toolbar">
+            <h2>All Products</h2>
+            <span>{{ products|length }} Products</span>
+        </div>
+
+        <section class="deira-grid">
+
+            {% for product in products %}
+
+                <article class="deira-product {% if product.sold_out %}deira-unavailable{% endif %}">
+
+                    <a href="{% url 'product_detail' product.slug %}">
+
+                        <div class="deira-image">
+
+                            {% if product.image %}
+                                <img
+                                    src="{{ product.image.url }}"
+                                    alt="{{ product.name }}"
+                                    loading="lazy"
+                                >
+                            {% endif %}
+
+                            {% if product.sold_out %}
+                                <span class="deira-status">
+                                    Sold Out
+                                </span>
+                            {% endif %}
+
+                            <div class="deira-view">
+                                Discover Product
+                            </div>
+
+                        </div>
+
+                        <div class="deira-info">
+
+                            <h3 class="deira-name">
+                                {{ product.name }}
+                            </h3>
+
+                            <p class="deira-price">
+                                £{{ product.price|floatformat:2 }}
+                            </p>
+
+                        </div>
+
+                    </a>
+
+                </article>
+
+            {% empty %}
+
+                <div class="deira-empty">
+                    Our collection is currently unavailable.
+                    Please check back soon.
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+</main>
 
 {% endblock %}
