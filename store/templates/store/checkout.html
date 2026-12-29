@@ -1,4 +1,3 @@
-
 {% extends 'store/base.html' %}
 
 {% block title %}Checkout | DEIRA{% endblock %}
@@ -382,6 +381,71 @@
             font-size: 25px;
         }
     }
+
+    /* Free address autocomplete */
+    .address-search-box {
+        padding: 20px;
+        background: #f2efe9;
+        border: 1px solid #ded9d0;
+        margin-bottom: 25px;
+    }
+
+    .address-search-box label {
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+
+    .address-suggestions {
+        background: #fff;
+        border: 1px solid #d8d2c7;
+        max-height: 280px;
+        overflow-y: auto;
+        margin-top: 5px;
+    }
+
+    .address-suggestions[hidden] {
+        display: none;
+    }
+
+    .address-suggestion {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: white;
+        border: none;
+        border-bottom: 1px solid #eee;
+        text-align: left;
+        font-size: 13px;
+        color: #191919;
+        cursor: pointer;
+    }
+
+    .address-suggestion:last-child {
+        border-bottom: none;
+    }
+
+    .address-suggestion:hover,
+    .address-suggestion:focus-visible {
+        background: #f2efe9;
+    }
+
+    .checkout-form .address-search-note {
+        font-size: 11px;
+        color: #77736c;
+        line-height: 1.7;
+        margin: 8px 0 0;
+    }
+
+    .address-search-note a {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .address-search-box {
+            padding: 15px;
+        }
+    }
+
 </style>
 {% endblock %}
 
@@ -428,6 +492,39 @@
             <section class="checkout-section">
 
                 <h2>Delivery Information</h2>
+
+                {% if GEOAPIFY_API_KEY %}
+                    <div class="address-search-box" id="addressSearchBox"
+                         data-api-key="{{ GEOAPIFY_API_KEY }}" hidden>
+
+                        <label for="addressSearch">Find Your Address</label>
+
+                        <input id="addressSearch"
+                               type="text"
+                               placeholder="Start typing your address or postcode"
+                               autocomplete="off"
+                               aria-describedby="addressSearchStatus">
+
+                        <div id="addressSuggestions"
+                             class="address-suggestions"
+                             aria-label="Address suggestions"
+                             hidden></div>
+
+                        <p class="address-search-note"
+                           id="addressSearchStatus"
+                           aria-live="polite">
+                            Enter at least three characters, or enter your address manually below.
+                        </p>
+
+                        <p class="address-search-note">
+                            Address search by
+                            <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a>
+                            and
+                            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+                        </p>
+
+                    </div>
+                {% endif %}
 
                 {{ form.as_p }}
 
@@ -746,4 +843,205 @@
         orderButton.textContent = originalButtonText;
     });
 </script>
+
+<script>
+(function () {
+    const box = document.getElementById("addressSearchBox");
+    if (!box) return;
+
+    const search = document.getElementById("addressSearch");
+    const suggestions = document.getElementById("addressSuggestions");
+    const status = document.getElementById("addressSearchStatus");
+
+    const address = document.getElementById("id_address");
+    const city = document.getElementById("id_city");
+    const postcode = document.getElementById("id_postcode");
+    const country = document.getElementById("id_country");
+
+    const apiKey = box.dataset.apiKey;
+    if (!apiKey || !address || !city || !postcode || !country) return;
+
+    // Keep the existing Django form fields, and put the lookup above the address.
+    const addressRow = address.closest("p");
+    if (addressRow) addressRow.before(box);
+    box.hidden = false;
+
+    address.autocomplete = "street-address";
+    city.autocomplete = "address-level2";
+    postcode.autocomplete = "postal-code";
+    country.autocomplete = "country-name";
+
+    const fullName = document.getElementById("id_full_name");
+    const email = document.getElementById("id_email");
+    if (fullName) fullName.autocomplete = "name";
+    if (email) email.autocomplete = "email";
+
+    let timeout;
+    let controller;
+    let requestVersion = 0;
+
+    function clearSuggestions() {
+        suggestions.replaceChildren();
+        suggestions.hidden = true;
+    }
+
+    function cancelSearch() {
+        clearTimeout(timeout);
+        if (controller) controller.abort();
+        ++requestVersion;
+        clearSuggestions();
+    }
+
+    function setField(field, value) {
+        field.value = value || "";
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    search.addEventListener("input", function () {
+        cancelSearch();
+        const version = requestVersion;
+        const query = search.value.trim();
+
+        if (query.length < 3) {
+            status.textContent = "Enter at least three characters.";
+            return;
+        }
+
+        status.textContent = "Searching for addresses...";
+
+        timeout = setTimeout(async function () {
+            if (version !== requestVersion) return;
+            controller = new AbortController();
+
+            const params = new URLSearchParams({
+                text: query,
+                format: "json",
+                limit: "6",
+                lang: "en",
+                apiKey: apiKey
+            });
+
+            // Optional: uncomment if DEIRA only delivers to the UK.
+            // params.set("filter", "countrycode:gb");
+
+            try {
+                const response = await fetch(
+                    "https://api.geoapify.com/v1/geocode/autocomplete?" + params.toString(),
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) throw new Error("Address lookup unavailable");
+
+                const data = await response.json();
+                if (version !== requestVersion) return;
+                clearSuggestions();
+
+                const results = Array.isArray(data.results)
+                    ? data.results.filter(result => result && result.formatted)
+                    : [];
+
+                if (!results.length) {
+                    status.textContent =
+                        "No addresses found. Please enter your details manually.";
+                    return;
+                }
+
+                results.forEach(function (result) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "address-suggestion";
+                    button.textContent = result.formatted;
+
+                    button.addEventListener("click", function () {
+                        cancelSearch();
+
+                        // A postcode or street result need not identify a particular building.
+                        const road = result.street || "";
+                        const number = result.housenumber || "";
+                        const streetAddress = road
+                            ? [number, road].filter(Boolean).join(" ")
+                            : "";
+
+                        setField(address, streetAddress);
+
+                        setField(city,
+                            result.city ||
+                            result.town ||
+                            result.village ||
+                            result.municipality
+                        );
+
+                        setField(postcode, result.postcode);
+                        setField(country, result.country);
+
+                        search.value = result.formatted;
+
+                        status.textContent =
+                            "Check your address and add any missing house or flat number before continuing.";
+
+                        address.focus();
+                    });
+
+                    suggestions.appendChild(button);
+                });
+
+                suggestions.hidden = false;
+                status.textContent = "Select an address from the suggestions.";
+
+            } catch (error) {
+                if (error.name === "AbortError" || version !== requestVersion) return;
+                clearSuggestions();
+                status.textContent =
+                    "Address lookup is unavailable. You can still enter your address manually.";
+            }
+        }, 400);
+    });
+
+    search.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            cancelSearch();
+            status.textContent = "You can enter your address manually.";
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            const first = suggestions.querySelector("button");
+            if (first && !suggestions.hidden) first.focus();
+        } else if (event.key === "ArrowDown" && !suggestions.hidden) {
+            event.preventDefault();
+            suggestions.querySelector("button")?.focus();
+        }
+    });
+
+    box.addEventListener("keydown", function (event) {
+        if (event.target === search) return;
+        if (event.key === "Escape") {
+            cancelSearch();
+            search.focus();
+        }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            const options = Array.from(suggestions.querySelectorAll("button"));
+            const index = options.indexOf(document.activeElement);
+            if (index < 0) return;
+            event.preventDefault();
+            if (event.key === "ArrowDown") {
+                options[Math.min(index + 1, options.length - 1)].focus();
+            } else if (index === 0) {
+                search.focus();
+            } else {
+                options[index - 1].focus();
+            }
+        }
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!box.contains(event.target) &&
+            (timeout || !suggestions.hidden)) {
+            cancelSearch();
+            if (status.textContent === "Searching for addresses...") {
+                status.textContent = "Enter your address manually or search again.";
+            }
+        }
+    });
+})();
+</script>
+
 {% endblock %}
