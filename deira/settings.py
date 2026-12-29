@@ -116,7 +116,8 @@ STORAGES = {
 
 GEOAPIFY_API_KEY = os.getenv("GEOAPIFY_API_KEY", "")
 
-STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_WEBHOOK_SECRET_A = os.getenv("STRIPE_WEBHOOK_SECRET_A", "")
+STRIPE_WEBHOOK_SECRET_B = os.getenv("STRIPE_WEBHOOK_SECRET_B", "")
 
 # Compatibility for older third-party packages
 #DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
