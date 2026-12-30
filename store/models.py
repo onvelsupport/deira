@@ -21,7 +21,11 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='images'
+    )
     image = models.ImageField(upload_to='products/')
     alt_text = models.CharField(max_length=200, blank=True)
 
@@ -30,7 +34,11 @@ class ProductImage(models.Model):
 
 
 class ProductSize(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='sizes')
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='sizes'
+    )
     size = models.CharField(max_length=20)
     stock = models.PositiveIntegerField(default=0)
 
@@ -56,24 +64,60 @@ class Order(models.Model):
     city = models.CharField(max_length=100)
     postcode = models.CharField(max_length=20)
     country = models.CharField(max_length=100)
-    total_price = models.DecimalField(max_digits=10, decimal_places=2)
 
+    total_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    # Payment status
     is_paid = models.BooleanField(default=False)
-    stripe_session_id = models.CharField(max_length=255, blank=True, null=True)
 
-    paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
-    paypal_capture_id = models.CharField(max_length=255, blank=True, null=True)
+    # Stripe payment
+    stripe_session_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
-    
+    # PayPal payment
+    paypal_order_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
+    paypal_capture_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    # Confirmation email tracking
+    confirmation_email_sent_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # Order status
     status = models.CharField(
         max_length=50,
         choices=ORDER_STATUS_CHOICES,
         default="Processing"
     )
 
-    tracking_number = models.CharField(max_length=100, blank=True, null=True)
-    courier = models.CharField(max_length=100, blank=True, null=True)
+    # Delivery tracking
+    tracking_number = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    courier = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -86,13 +130,32 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    size = models.CharField(max_length=20, blank=True, null=True)
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE
+    )
+
+    size = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
+
     quantity = models.PositiveIntegerField(default=1)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
 
     def __str__(self):
         if self.size:
             return f"{self.product.name} ({self.size}) x {self.quantity}"
+
         return f"{self.product.name} x {self.quantity}"
